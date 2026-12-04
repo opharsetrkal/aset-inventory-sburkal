@@ -5427,8 +5427,10 @@ document.addEventListener('DOMContentLoaded',()=>{
 // ══════════════════════════════════════════════════════════
 // MODULE: WIG PENGUATAN ASET (prefix: wig) - v2 lazy load
 // ══════════════════════════════════════════════════════════
-let WIG_ALL_DATA=null, WIG_LMS=[], WIG_FILTERED=[], WIG_ACTIVE_KEY=null;
-let WIG_SORT={col:'pencapaian',dir:-1};
+// WIG_FILTERED = urutan tetap WIG -> LM (dipakai chart, Analisis, Urgent).
+// WIG_TABLE    = salinan untuk tabel Detail Data, bisa di-sort lewat header.
+let WIG_ALL_DATA=null, WIG_LMS=[], WIG_FILTERED=[], WIG_TABLE=[], WIG_ACTIVE_KEY=null;
+let WIG_SORT={col:'wig',dir:1};
 let WIG_MODE='tahunan'; // 'tahunan' | 'mingguan'
 let WIG_STATUS_FILTER=''; // ''|'ontrack'|'offtrack'
 
@@ -5464,14 +5466,15 @@ function wigRenderTableHead(){
   var colSpan=isTah?4:1;
   // Baris 1: WIG, LM, per-KP header, SBU Total, Status
   var row1='<tr class="bg-gray-50 sticky top-0">'
-    +'<th class="p-2 text-[9px] font-bold text-gray-400 border-b border-gray-100 whitespace-nowrap cursor-pointer hover:text-[#00288e]" onclick="wigSortBy(\'wigNama\')">WIG</th>'
-    +'<th class="p-2 text-[9px] font-bold text-gray-400 border-b border-gray-100 whitespace-nowrap cursor-pointer hover:text-[#00288e]" onclick="wigSortBy(\'nama\')">LM</th>';
+    +'<th class="p-2 text-[9px] font-bold text-gray-400 border-b border-gray-100 whitespace-nowrap cursor-pointer hover:text-[#00288e]" onclick="wigSortBy(\'wig\')" title="Urutkan per WIG">WIG'+wigSortArrow('wig')+'</th>'
+    +'<th class="p-2 text-[9px] font-bold text-gray-400 border-b border-gray-100 whitespace-nowrap cursor-pointer hover:text-[#00288e]" onclick="wigSortBy(\'lm\')" title="Urutkan per nomor LM">LM'+wigSortArrow('lm')+'</th>';
   KPS.forEach(function(kp){
     row1+='<th class="p-2 text-[9px] font-bold text-[#00288e] border-b border-gray-100 text-right whitespace-nowrap bg-blue-50/40" colspan="'+colSpan+'">'+kp+'</th>';
   });
   var sbuColspan=isTah?4:1;
-  row1+='<th class="p-2 text-[9px] font-bold text-[#00288e] border-b border-gray-100 text-right whitespace-nowrap bg-blue-50" colspan="'+sbuColspan+'">SBU Total</th>';
-  if(isTah)row1+='<th class="p-2 text-[9px] font-bold text-gray-400 border-b border-gray-100 text-center whitespace-nowrap">Status</th>';
+  var sbuCol=isTah?'pctReal':'pctMinggu';
+  row1+='<th class="p-2 text-[9px] font-bold text-[#00288e] border-b border-gray-100 text-right whitespace-nowrap bg-blue-50 cursor-pointer hover:text-[#131b2e]" colspan="'+sbuColspan+'" onclick="wigSortBy(\''+sbuCol+'\')" title="Urutkan berdasarkan % pencapaian SBU">SBU Total'+wigSortArrow(sbuCol)+'</th>';
+  if(isTah)row1+='<th class="p-2 text-[9px] font-bold text-gray-400 border-b border-gray-100 text-center whitespace-nowrap cursor-pointer hover:text-[#00288e]" onclick="wigSortBy(\'status\')" title="Urutkan berdasarkan status">Status'+wigSortArrow('status')+'</th>';
   row1+='</tr>';
   // Baris 2: sub-header kolom
   var row2='<tr class="bg-gray-50 sticky top-0">'
@@ -5527,7 +5530,8 @@ function wigApplyFilter(){
     if(!q)return true;
     return (l.nama+' '+l.wigNama).toLowerCase().includes(q);
   });
-  wigSortApply();
+  WIG_FILTERED.sort(wigCmpOrder);   // urutan baku WIG -> LM untuk semua card
+  wigSortApply();                   // hanya tabel Detail yang mengikuti sort header
   wigRenderResume(WIG_LMS);        // card resume tetap dari semua data — angka total tidak berubah saat filter aktif
   wigRenderGapAnalysis(WIG_FILTERED);
   wigRenderKontributorPerLM(WIG_FILTERED);
@@ -5657,14 +5661,21 @@ function wigRenderGapAnalysis(lms){
 }
 
 
+function wigGroupHeader(l,st){
+  if(st.w===l.wig)return '';
+  st.w=l.wig;
+  return '<p class="text-[9px] font-bold uppercase tracking-wide text-[#00288e] bg-blue-50 rounded px-2 py-1 mt-1">'+l.wigNama+'</p>';
+}
 function wigRenderKontributorPerLM(lms){
   const el=document.getElementById('wig-kontributorPerLM');
   if(!el)return;
   if(!lms.length){el.innerHTML='<p class="text-[10px] text-gray-400">Belum ada data</p>';return;}
   // Urut sesuai urutan WIG & LM (array sudah ordered dari GAS)
+  const gs={w:null};
   el.innerHTML=lms.map(function(l){
+    const gh=wigGroupHeader(l,gs);
     if(!l.kontributor||!l.kontributor.length){
-      return '<div class="mb-2 pb-2 border-b border-gray-100 last:border-0">'
+      return gh+'<div class="mb-2 pb-2 border-b border-gray-100 last:border-0">'
         +'<p class="text-[10px] font-bold text-[#131b2e] mb-0.5">'+l.nama+'</p>'
         +'<p class="text-[9px] text-gray-300 italic">Belum ada kontributor</p></div>';
     }
@@ -5678,7 +5689,7 @@ function wigRenderKontributorPerLM(lms){
         +'<div class="w-20 bg-gray-100 rounded-full h-1 mx-1"><div class="h-1 rounded-full bg-[#378ADD]" style="width:'+pct+'%"></div></div>'
         +'<span class="text-[9px] font-bold text-[#00288e] w-12 text-right">'+k.jumlah.toLocaleString('id-ID')+'</span></div>';
     }).join('');
-    return '<div class="mb-2 pb-2 border-b border-gray-100 last:border-0">'
+    return gh+'<div class="mb-2 pb-2 border-b border-gray-100 last:border-0">'
       +'<p class="text-[10px] font-bold text-[#131b2e] mb-1">'+l.nama+'</p>'
       +kontRows+'</div>';
   }).join('');
@@ -5687,12 +5698,13 @@ function wigRenderProgressCompare(lms){
   const el=document.getElementById('wig-progressCompare');
   if(!el)return;
   if(!lms.length){el.innerHTML='<p class="text-[10px] text-gray-400">Tidak ada data</p>';return;}
+  const gs={w:null};
   el.innerHTML=lms.map(function(l){
     const pctSem=((l.pctSbu||0)*100).toFixed(1);
     const pctMing=((l.pctMinggu||0)*100).toFixed(1);
     const clsSem=parseFloat(pctSem)>=100?'bg-green-500':parseFloat(pctSem)>=80?'bg-orange-400':'bg-red-500';
     const clsMing=parseFloat(pctMing)>=100?'bg-green-500':parseFloat(pctMing)>=80?'bg-orange-400':'bg-red-500';
-    return '<div>'
+    return wigGroupHeader(l,gs)+'<div>'
       +'<p class="text-[10px] font-medium text-gray-700 mb-1">'+l.nama+'</p>'
       +'<div class="flex items-center gap-2 mb-1"><span class="text-[9px] text-gray-400 w-16">Tahun 2026</span><div class="flex-1 bg-gray-100 rounded-full h-1.5"><div class="h-1.5 rounded-full '+clsSem+'" style="width:'+Math.min(100,pctSem)+'%"></div></div><span class="text-[9px] font-bold w-12 text-right">'+pctSem+'%</span></div>'
       +'<div class="flex items-center gap-2"><span class="text-[9px] text-gray-400 w-16">Minggu ini</span><div class="flex-1 bg-gray-100 rounded-full h-1.5"><div class="h-1.5 rounded-full '+clsMing+'" style="width:'+Math.min(100,pctMing)+'%"></div></div><span class="text-[9px] font-bold w-12 text-right">'+pctMing+'%</span></div>'
@@ -5777,27 +5789,35 @@ function wigRenderPriority(lms){
   }).join('');
 }
 
+function wigCmpOrder(a,b){return ((a.wig||0)-(b.wig||0))||((a.lm||0)-(b.lm||0));}
+function wigSortKey(l,col){
+  if(col==='pctReal')return (l.totalTarget>0)?((l.totalReal||0)/l.totalTarget):-1;
+  if(col==='status')return l.status==='\u274c'?0:(l.status==='\u2705'?1:2);
+  return l[col];
+}
+function wigSortArrow(col){return WIG_SORT.col===col?(WIG_SORT.dir===1?' \u25b2':' \u25bc'):'';}
 function wigSortApply(){
-  if(!WIG_SORT.col)return;
   const col=WIG_SORT.col,dir=WIG_SORT.dir;
-  WIG_FILTERED.sort(function(a,b){
-    let va=a[col],vb=b[col];
-    if(typeof va==='number'||typeof vb==='number'){va=va||0;vb=vb||0;return (va-vb)*dir;}
-    va=String(va||'');vb=String(vb||'');
-    return va.localeCompare(vb)*dir;
+  WIG_TABLE=WIG_FILTERED.slice();
+  if(!col)return WIG_TABLE.sort(wigCmpOrder);
+  WIG_TABLE.sort(function(a,b){
+    const va=wigSortKey(a,col),vb=wigSortKey(b,col);
+    const c=(typeof va==='number'&&typeof vb==='number')?(va-vb)
+      :String(va==null?'':va).localeCompare(String(vb==null?'':vb),'id',{numeric:true});
+    return (c*dir)||wigCmpOrder(a,b);   // seri: selalu WIG -> LM naik
   });
 }
 function wigSortBy(col){
   if(WIG_SORT.col===col)WIG_SORT.dir*=-1;else{WIG_SORT.col=col;WIG_SORT.dir=1;}
-  wigSortApply();wigRenderTable();
+  wigSortApply();wigRenderTableHead();wigRenderTable();
 }
 function wigRenderTable(){
   const tbody=document.getElementById('wig-tblBody');
   if(!tbody)return;
   var isTah=WIG_MODE==='tahunan';
   var colspan=isTah?27:8; // 2 fixed + 5KP*(4 or 1) + SBU*(4 or 1) + status(1 or 0)
-  if(!WIG_FILTERED.length){tbody.innerHTML='<tr><td colspan="'+colspan+'" class="p-8 text-center text-gray-400 text-xs">Tidak ada data</td></tr>';return;}
-  tbody.innerHTML=WIG_FILTERED.map(function(l){
+  if(!WIG_TABLE.length){tbody.innerHTML='<tr><td colspan="'+colspan+'" class="p-8 text-center text-gray-400 text-xs">Tidak ada data</td></tr>';return;}
+  tbody.innerHTML=WIG_TABLE.map(function(l){
     if(isTah){
       const stBadge=l.status==='✅'?'<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-green-100 text-green-700">On Track</span>'
         :l.status==='❌'?'<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-red-100 text-red-700">Off Track</span>'
@@ -5850,7 +5870,7 @@ function wigSelectLm(wigNo,lmNo){
   const tbody=document.getElementById('wig-kp-tbody');
   if(lm.kpData&&lm.kpData.length){
     tbody.innerHTML=lm.kpData.map(function(kp){
-      const p=((kp.pct||0)*100).toFixed(2);
+      const p=((kp.target>0?(kp.real||0)/kp.target:0)*100).toFixed(2);   // dari Real÷Target, bukan kolom Percent sheet (bisa berisi angka ketikan)
       const c=parseFloat(p)>=100?'text-green-600':parseFloat(p)>=80?'text-orange-500':'text-red-600';
       const label=kp.kp.toLowerCase().split(' ').map(function(w){return w.charAt(0).toUpperCase()+w.slice(1);}).join(' ');
       return '<tr class="hover:bg-[#f2f3ff] border-b border-gray-50">'
