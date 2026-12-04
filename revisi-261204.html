@@ -179,6 +179,11 @@ html,body   { height:100%; overflow:hidden; }
     <span class="material-symbols-outlined text-[18px] flex-shrink-0">label</span>
     <span class="text-[10px] font-medium leading-tight">Stiker Label POP</span>
   </button>
+  <button onclick="navigateTo('cyberlock')" id="nav-cyberlock"
+    class="sb-item nav-btn flex items-center gap-2 px-2 py-2 rounded-lg transition-colors text-left w-full">
+    <span class="material-symbols-outlined text-[18px] flex-shrink-0">lock</span>
+    <span class="text-[10px] font-medium leading-tight">Cyberlock &amp; Key</span>
+  </button>
 <div class="sb-divider"></div>
 
   <!-- INVENTORY GROUP -->
@@ -321,6 +326,19 @@ html,body   { height:100%; overflow:hidden; }
                 <span class="material-symbols-outlined text-[14px] text-gray-300">chevron_right</span>
               </div>
               <div id="home-stiker-content">
+                <div class="flex gap-2"><div class="skeleton h-10 rounded-lg flex-1"></div><div class="skeleton h-10 rounded-lg flex-1"></div></div>
+              </div>
+            </div>
+            <!-- Cyberlock & Key card -->
+            <div class="cf rounded-xl border border-gray-200 p-3 hover:border-[#00288e] transition-colors" onclick="navigateTo('cyberlock')">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[16px] text-[#00288e]">lock</span>
+                  <p class="text-[10px] font-bold">Cyberlock &amp; Key</p>
+                </div>
+                <span class="material-symbols-outlined text-[14px] text-gray-300">chevron_right</span>
+              </div>
+              <div id="home-cyber-content">
                 <div class="flex gap-2"><div class="skeleton h-10 rounded-lg flex-1"></div><div class="skeleton h-10 rounded-lg flex-1"></div></div>
               </div>
             </div>
@@ -1315,6 +1333,124 @@ html,body   { height:100%; overflow:hidden; }
     </main>
   </div>
 
+  <!-- ======================================================
+    PAGE: CYBERLOCK & CYBER KEY (prefix: cyb)
+  ====================================================== -->
+  <div id="page-cyberlock" class="page">
+    <main class="pt-4 pb-4 px-3 md:px-6 w-full max-w-[1600px] mx-auto space-y-4">
+
+      <!-- Tab -->
+      <div class="flex flex-wrap gap-2 items-center">
+        <div class="flex gap-1 border border-gray-200 rounded-lg p-0.5 bg-gray-50 no-print">
+          <button class="cyb-tab-btn px-3 py-1.5 text-[10px] font-bold rounded bg-[#00288e] text-white" data-tab="pop" onclick="cybSetTab('pop')">POP Target</button>
+          <button class="cyb-tab-btn px-3 py-1.5 text-[10px] font-bold rounded text-gray-500 hover:bg-white" data-tab="lock" onclick="cybSetTab('lock')">Cyberlock</button>
+          <button class="cyb-tab-btn px-3 py-1.5 text-[10px] font-bold rounded text-gray-500 hover:bg-white" data-tab="key" onclick="cybSetTab('key')">Cyber Key</button>
+        </div>
+        <p class="text-[9px] text-gray-400" id="cyb-tab-info">—</p>
+      </div>
+
+      <!-- Resume -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-gray-100">
+          <p class="text-sm font-bold text-[#131b2e]" id="cyb-resumeTitle">Resume</p>
+          <p class="text-[10px] text-gray-400" id="cyb-sumber">Sumber: spreadsheet RAWDATA CYBERKEY &amp; CYBERLOCK</p>
+        </div>
+        <div class="p-4 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3" id="cyb-resume">
+          <div class="skeleton h-20 rounded-xl"></div><div class="skeleton h-20 rounded-xl"></div><div class="skeleton h-20 rounded-xl"></div><div class="skeleton h-20 rounded-xl"></div><div class="skeleton h-20 rounded-xl"></div><div class="skeleton h-20 rounded-xl"></div>
+        </div>
+      </section>
+
+      <!-- Filter Data -->
+      <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <p class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2 flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px]">filter_alt</span> Filter Data
+          <span class="text-[9px] font-normal normal-case text-gray-300 ml-1">— mempengaruhi seluruh tampilan tab ini</span>
+        </p>
+        <div class="flex flex-wrap gap-1.5 items-center">
+          <div class="ms-wrap relative" id="ms-cyb-kp">
+            <button class="ms-btn text-[10px] h-7 px-2 border border-gray-200 rounded-lg bg-[#f2f3ff] text-gray-600 flex items-center gap-1 hover:border-[#00288e]" onclick="cybToggleMs('kp')">
+              <span id="ms-cyb-kp-label">Wilayah (KP)</span><span class="material-symbols-outlined text-[12px]">expand_more</span>
+            </button>
+            <div class="ms-menu hidden absolute top-8 left-0 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[200px] max-h-48 overflow-y-auto" id="ms-cyb-kp-menu"></div>
+          </div>
+          <div class="ms-wrap relative" id="ms-cyb-status">
+            <button class="ms-btn text-[10px] h-7 px-2 border border-gray-200 rounded-lg bg-[#f2f3ff] text-gray-600 flex items-center gap-1 hover:border-[#00288e]" onclick="cybToggleMs('status')">
+              <span id="ms-cyb-status-label">Status</span><span class="material-symbols-outlined text-[12px]">expand_more</span>
+            </button>
+            <div class="ms-menu hidden absolute top-8 left-0 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[200px] max-h-48 overflow-y-auto" id="ms-cyb-status-menu"></div>
+          </div>
+          <div class="ms-wrap relative" id="ms-cyb-x">
+            <button class="ms-btn text-[10px] h-7 px-2 border border-gray-200 rounded-lg bg-[#f2f3ff] text-gray-600 flex items-center gap-1 hover:border-[#00288e]" onclick="cybToggleMs('x')">
+              <span id="ms-cyb-x-label">Model</span><span class="material-symbols-outlined text-[12px]">expand_more</span>
+            </button>
+            <div class="ms-menu hidden absolute top-8 left-0 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[200px] max-h-48 overflow-y-auto" id="ms-cyb-x-menu"></div>
+          </div>
+          <input type="text" id="cyb-search" oninput="cybApplyFilter()" placeholder="Cari…"
+            class="text-[10px] h-7 px-2 border border-gray-200 rounded-lg bg-[#f2f3ff] text-gray-600 w-40 md:w-52">
+        </div>
+      </section>
+
+      <!-- Grafik per KP + daftar % per KP -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-gray-100">
+            <p class="text-sm font-bold text-[#131b2e]" id="cyb-chartTitle">Sebaran per Wilayah (KP)</p>
+            <p class="text-[10px] text-gray-400">Jumlah per status · klik bar untuk filter.</p>
+          </div>
+          <div class="p-4">
+            <div style="position:relative;height:260px"><canvas id="cyb-kpChart"></canvas></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-gray-100">
+            <p class="text-sm font-bold text-[#131b2e]" id="cyb-listTitle">% per KP</p>
+            <p class="text-[10px] text-gray-400" id="cyb-listSub">Klik untuk filter.</p>
+          </div>
+          <div id="cyb-kpList" class="p-4 space-y-2.5 max-h-[300px] overflow-y-auto custom-scrollbar"></div>
+        </div>
+      </section>
+
+      <!-- Tindak Lanjut -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-gray-100">
+          <p class="text-sm font-bold text-[#131b2e]">Tindak Lanjut <span class="text-[10px] font-normal text-gray-400" id="cyb-tlCount"></span></p>
+          <p class="text-[10px] text-gray-400" id="cyb-tlSub">—</p>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar max-h-[360px]">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-gray-50 sticky top-0"><tr id="cyb-tlHead"></tr></thead>
+            <tbody id="cyb-tlBody"><tr><td class="p-6 text-center text-gray-400 text-xs">Memuat data…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Detail -->
+      <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="px-4 py-3 border-b border-gray-100 flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <p class="text-sm font-bold text-[#131b2e]" id="cyb-detailTitle">Detail</p>
+            <p class="text-[10px] text-gray-400" id="cyb-filterLabel">Menampilkan semua data</p>
+          </div>
+          <button onclick="cybExportCSV()" class="flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-semibold border border-gray-200 rounded hover:bg-gray-50 no-print">
+            <span class="material-symbols-outlined text-[13px]">download</span> Ekspor CSV
+          </button>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse" style="min-width:1200px">
+            <thead class="bg-gray-50 sticky top-0"><tr id="cyb-head"></tr></thead>
+            <tbody id="cyb-tblBody"><tr><td class="p-10 text-center text-gray-400 text-xs">Memuat data…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="p-3 border-t border-gray-100 flex flex-wrap justify-between items-center gap-2">
+          <p class="text-[10px] text-gray-400">
+            <span class="font-bold" id="cyb-rangeInfo">—</span> dari <span class="font-bold" id="cyb-totalInfo">—</span> data
+          </p>
+          <div class="flex gap-1" id="cyb-pgBtns"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
   <div id="page-sid_bb" class="page"><main class="pt-4 pb-4 px-3 md:px-6 w-full max-w-[1600px] mx-auto"><div class="flex flex-col items-center justify-center h-64 text-gray-400"><span class="material-symbols-outlined text-[48px] mb-3">hub</span><p class="text-sm font-bold mb-2">SID Backbone</p><p class="text-[10px] mb-4">Data SID Backbone tersedia di modul WIG Penguatan Aset</p><button onclick="navigateTo('wig')" class="px-4 py-2 bg-[#00288e] text-white text-xs font-bold rounded-lg hover:bg-[#001f6e]">Buka WIG Aset</button></div></main></div>
   <div id="page-uplink_olt" class="page"><main class="pt-4 pb-4 px-3 md:px-6 w-full max-w-[1600px] mx-auto"><div class="flex flex-col items-center justify-center h-64 text-gray-400"><span class="material-symbols-outlined text-[48px] mb-3">router</span><p class="text-sm font-bold mb-2">Uplink OLT</p><p class="text-[10px] mb-4">Data Uplink OLT tersedia di modul WIG Penguatan Aset</p><button onclick="navigateTo('wig')" class="px-4 py-2 bg-[#00288e] text-white text-xs font-bold rounded-lg hover:bg-[#001f6e]">Buka WIG Aset</button></div></main></div>
 
@@ -2244,6 +2380,7 @@ const API_DOKTEK     = 'https://script.google.com/macros/s/AKfycbyUHsGvXf_7rHIOD
 const API_PMISP      = 'https://script.google.com/macros/s/AKfycbxEIBqNWqVSgfsolqpIkszJajTcn2ljPS6q1pzqzA7_Ko_fGvDB9f8acUl6_kZcNxFm/exec';
 const API_HAR      = 'https://script.google.com/macros/s/AKfycbxRCZSsvrhw0HB9wJleABO42Xpx83lXgatV2wRQlt35Hxl_Zyjj0vYAPPBd-X6NTxsOwA/exec';
 const API_PMOSP      = 'https://script.google.com/macros/s/AKfycby2-5gU-v_7A0Vpl1SKhmQjkC0Ooaa0tYoLUMNOOHyQD0HWh_W6ai7E62_XOGmoQgrwfQ/exec';
+const API_CYBER      = 'https://script.google.com/macros/s/AKfycbxfKLDrDWaKjj4f41jc-d9o_-W6VIDhkeh_mSerikUc9hst9BsbibuD46oDSkfeA4jN/exec'; // CodeCyberlockKey v1.1
 const API_STIKER     = 'https://script.google.com/macros/s/AKfycbwUe812nDarempgDPoCh8iZ_26k7beLGccwpl7o7KmptVtyjmLiLjvJb3s4TIdsoRDQ/exec'; // CodeStikerPOP v1.2
 
 // ══════════════════════════════════════════════════════════
@@ -2282,7 +2419,7 @@ function cekRefreshDitunda(json, nama) {
 }
 const API_NAMA = {};
 [[API_KEUANGAN,'Keuangan'],[API_STOK,'Stok'],[API_PENYERAPAN,'Penyerapan'],[API_WIG,'WIG'],
- [API_DOKTEK,'Doktek'],[API_PMISP,'PM ISP'],[API_HAR,'HAR'],[API_PMOSP,'PM OSP'],[API_STIKER,'Stiker POP']].forEach(function(a){API_NAMA[a[0]]=a[1];});
+ [API_DOKTEK,'Doktek'],[API_PMISP,'PM ISP'],[API_HAR,'HAR'],[API_PMOSP,'PM OSP'],[API_STIKER,'Stiker POP'],[API_CYBER,'Cyberlock & Key']].forEach(function(a){API_NAMA[a[0]]=a[1];});
 const API_STALE = {};   // kunci -> {nama, ts}
 function apiKunci(url){ return 'api:' + String(url).replace(/[?&]nocache=1/,''); }
 function apiNamaDari(url){
@@ -2361,6 +2498,7 @@ const PAGE_CONFIG = {
   pm_osp:     { title:'PM OSP',                 icon:'cable'           },
   doktek:     { title:'Kendala Doktek (Corporate)', icon:'folder_open'    },
   stiker:     { title:'Stiker Label POP',        icon:'label'           },
+  cyberlock:  { title:'Cyberlock & Cyber Key',   icon:'lock'            },
   sid_bb:     { title:'SID Backbone',            icon:'hub'             },
   uplink_olt: { title:'Uplink OLT',              icon:'router'          },
   // INVENTORY
@@ -2370,8 +2508,8 @@ const PAGE_CONFIG = {
 };
 
 // Lazy load state — data hanya di-fetch saat pertama kali modul dibuka
-const loaded  = { home:false, har_spr:false, har_spp:false, keuangan:false, stok:false, penyerapan:false, wig:false, doktek:false, pm_isp:false, pm_osp:false, stiker:false };
-const loading = { home:false, har_spr:false, har_spp:false, keuangan:false, stok:false, penyerapan:false, wig:false, doktek:false, pm_isp:false, pm_osp:false, stiker:false };
+const loaded  = { home:false, har_spr:false, har_spp:false, keuangan:false, stok:false, penyerapan:false, wig:false, doktek:false, pm_isp:false, pm_osp:false, stiker:false, cyberlock:false };
+const loading = { home:false, har_spr:false, har_spp:false, keuangan:false, stok:false, penyerapan:false, wig:false, doktek:false, pm_isp:false, pm_osp:false, stiker:false, cyberlock:false };
 let currentPage = 'keuangan';
 
 function navigateTo(page) {
@@ -2411,6 +2549,7 @@ function navigateTo(page) {
   if (page === 'doktek'     && !loaded.doktek)     doktekLoadData('backlog');
   if (page === 'pm_isp'    && !loaded.pm_isp)    pmIspLoadData();
   if (page === 'stiker'    && !loaded.stiker)    stkLoadData();
+  if (page === 'cyberlock' && !loaded.cyberlock) cybLoadData();
 
   currentPage = page;
 }
@@ -2502,6 +2641,22 @@ function updateTopnav(page) {
         </button>
       </div>`;
     if (typeof stkTampilDibuat === 'function') stkTampilDibuat();
+  } else if (page === 'cyberlock') {
+    bar2.innerHTML = `
+      <p class="text-xs md:text-sm font-bold text-[#131b2e] whitespace-nowrap">${cfg.title}</p>
+      <div class="flex items-center gap-1.5 no-print">
+        <div class="hidden md:flex items-center gap-1 px-2 py-1 bg-[#f2f3ff] rounded-lg border border-gray-200">
+          <span class="material-symbols-outlined text-[12px] text-gray-400">schedule</span>
+          <span id="cyb-dibuat" class="text-[10px] text-gray-600 font-medium whitespace-nowrap">—</span>
+        </div>
+        <button onclick="cybResetFilter()" class="flex items-center gap-1 px-2 py-1 border border-gray-200 rounded text-[10px] font-semibold text-gray-500 hover:bg-[#f2f3ff] whitespace-nowrap">
+          <span class="material-symbols-outlined text-[13px]">filter_alt_off</span><span class="hidden md:inline">Reset Filter</span>
+        </button>
+        <button onclick="cybLoadData(true)" class="p-1 text-gray-400 hover:bg-[#f2f3ff] rounded-full" title="Refresh (baca ulang sheet)">
+          <span class="material-symbols-outlined text-[16px]" id="cyb-refreshIcon">sync</span>
+        </button>
+      </div>`;
+    if (typeof cybTampilDibuat === 'function') cybTampilDibuat();
   } else if (page === 'pm_isp') {
     bar2.innerHTML = `
       <p class="text-xs md:text-sm font-bold text-[#131b2e] whitespace-nowrap">${cfg.title}</p>
@@ -2644,7 +2799,7 @@ function debounce(fn, ms) {
 
 const HOME_CACHE_KEY = 'asus_home_cache_v2';
 const HOME_CACHE_TTL = 6 * 60 * 60 * 1000; // data cache ditampilkan instan, tetap diperbarui di latar
-const HOME_KEYS = ['wig','stok','serap','keuangan','har','stiker'];
+const HOME_KEYS = ['wig','stok','serap','keuangan','har','stiker','cyber'];
 let HOME_PENDING = new Set();
 const homePending = k => HOME_PENDING.has(k);
 
@@ -2658,7 +2813,7 @@ function homeReadCache() {
 function homeWriteCache(data) {
   // Penyerapan disimpan hanya bila berupa ringkasan (mode summary, kecil)
   try {
-    const small = { wig:data.wig, stok:data.stok, keuangan:data.keuangan, har:data.har, stiker:data.stiker };
+    const small = { wig:data.wig, stok:data.stok, keuangan:data.keuangan, har:data.har, stiker:data.stiker, cyber:data.cyber };
     if(data.serap && data.serap.mode==='summary') small.serap = data.serap;
     localStorage.setItem(HOME_CACHE_KEY, JSON.stringify({ data:small, ts:Date.now() }));
   } catch(e) {}
@@ -2693,6 +2848,7 @@ async function homeLoadData(force) {
       ambil('serap',    API_PENYERAPAN + '?mode=summary'),
       ambil('keuangan', API_KEUANGAN),
       ambil('stiker',   API_STIKER + '?mode=summary' + nc),
+      ambil('cyber',    API_CYBER + '?mode=summary' + nc),
       ambilHar(),
     ]);
     homeWriteCache(data);
@@ -2819,6 +2975,26 @@ function homeRender(data) {
       </div>`;
   } else if(stkEl && !homePending('stiker')) {
     stkEl.innerHTML = '<p class="text-[9px] text-gray-300 text-center py-2">—</p>';
+  }
+
+  // ── ASET: Cyberlock & Key summary ───────────────────────
+  const cybEl = document.getElementById('home-cyber-content');
+  if(cybEl && data.cyber?.ok && data.cyber.pop?.summary?.all && data.cyber.key?.summary?.all) {
+    const p = data.cyber.pop.summary.all, k = data.cyber.key.summary.all;
+    const pct = p.pctBaik||0, perlu = (k['Habis ≤30 hari']||0) + (k['Kedaluwarsa']||0);
+    cybEl.innerHTML = `
+      <div class="grid grid-cols-2 gap-2">
+        <div class="bg-${pct>=80?'green':pct>=50?'orange':'red'}-50 rounded-lg p-2">
+          <p class="text-[9px] text-${pct>=80?'green':pct>=50?'orange':'red'}-600 font-bold">POP Lengkap</p>
+          <p class="text-sm font-black text-${pct>=80?'green':pct>=50?'orange':'red'}-700">${pct.toLocaleString('id-ID',{maximumFractionDigits:1})}% <span class="text-[9px] font-bold opacity-70">(${(p['Lengkap']||0)}/${p.total||0})</span></p>
+        </div>
+        <div class="bg-${perlu>0?'red':'gray'}-50 rounded-lg p-2">
+          <p class="text-[9px] text-${perlu>0?'red':'gray'}-500 font-bold">Key habis / ≤30 hari</p>
+          <p class="text-sm font-black text-${perlu>0?'red':'gray'}-700">${perlu.toLocaleString('id-ID')} key</p>
+        </div>
+      </div>`;
+  } else if(cybEl && !homePending('cyber')) {
+    cybEl.innerHTML = '<p class="text-[9px] text-gray-300 text-center py-2">—</p>';
   }
 
   // ── INVENTORY: Keuangan summary (urutan sidebar: Keuangan → Stok → Penyerapan) ──
@@ -4596,6 +4772,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     {id:'wig-search',fn:wigApplyFilter},
     {id:'doktek-search',fn:doktekApplyFilter},
     {id:'stk-search',fn:function(){stkPage=1;stkApplyFilter();}},
+    {id:'cyb-search',fn:function(){cybPage=1;cybApplyFilter();}},
     {id:'pmisp-search',fn:pmIspApplyFilter},
     {id:'har-spr-search',fn:function(){harApplyFilter('spr');}},
     {id:'har-spp-search',fn:function(){harApplyFilter('spp');}},
@@ -6921,6 +7098,490 @@ function stkExportCSV() {
   a.download = 'stiker_label_pop_' + new Date().toISOString().slice(0, 10) + '.csv';
   a.click();
 }
+
+// ══════════════════════════════════════════════════════════
+// MODULE: CYBERLOCK & CYBER KEY (prefix: cyb)
+// Sumber: GAS CodeCyberlockKey v1.1 -> spreadsheet RAWDATA CYBERKEY & CYBERLOCK
+//   Tab POP Target : RAWDATA POP (Jenis Kunci = Cyberkey), status dari kolom Wil KP Cyberlock & Konfirmasi POP
+//   Tab Cyberlock  : RAWDATA CYBERLOCK NEW, status = kolom Konfirmasi perubahan name cyberlock POP
+//   Tab Cyber Key  : CYBERKEY EXPORT, status masa berlaku dari NEXT EXPIRATION, kondisi dari KEY NAME / PERSON
+// Anomali data dihitung di GAS (field "anomali" per baris). Card Anomali Data tanpa penanda aktif.
+// ══════════════════════════════════════════════════════════
+const CYB_WARNA = {
+  green:  {hex:'#1D9E75', badge:'bg-green-100 text-green-700'},
+  blue:   {hex:'#378ADD', badge:'bg-blue-100 text-blue-700'},
+  orange: {hex:'#EF9F27', badge:'bg-orange-100 text-orange-700'},
+  amber:  {hex:'#C9A227', badge:'bg-amber-100 text-amber-700'},
+  red:    {hex:'#E24B4A', badge:'bg-red-100 text-red-700'},
+  gray:   {hex:'#94A3B8', badge:'bg-gray-200 text-gray-600'},
+  light:  {hex:'#CBD5E1', badge:'bg-gray-100 text-gray-500'},
+  purple: {hex:'#8B5CF6', badge:'bg-purple-100 text-purple-700'}
+};
+const CYB_STATUS_WARNA = {
+  'Lengkap':'green', 'Konfirmasi POP belum':'orange', 'Nama lock belum sesuai':'blue', 'Belum ada cyberlock':'red',
+  'DONE':'green', 'BELUM TERVERIFIKASI':'blue', 'REPLACE KUNCI':'orange', 'BELUM ADA ID POP':'amber',
+  'KUNCI RUSAK':'red', 'NEED DELETE POP UPGRADE':'gray', '(kosong)':'light',
+  'Tanpa batas':'green', 'Aktif':'blue', 'Habis ≤30 hari':'orange', 'Kedaluwarsa':'red', 'Belum dikonfigurasi':'gray', 'Tidak terbaca':'purple',
+  'Hilang':'red', 'Rusak':'orange', 'Belum diterbitkan':'gray', 'Normal':'green'
+};
+const cybW = s => CYB_WARNA[CYB_STATUS_WARNA[s] || 'gray'];
+const cybBadge = s => '<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold whitespace-nowrap ' + cybW(s).badge + '">' + esc(s) + '</span>';
+const cybAngka = n => (n || 0).toLocaleString('id-ID');
+const cybPct = (n, b) => b > 0 ? Math.round(n / b * 1000) / 10 : 0;
+const cybPctTxt = (n, b) => cybPct(n, b).toLocaleString('id-ID') + '%';
+function cybTgl(iso) { if(!iso) return ''; const p = iso.split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso; }
+
+const CYB_PAGE_SIZE = 15;
+let CYB_DATA = null, CYB_TAB = 'pop', CYB_FILTERED = [], CYB_KARTU = [], CYB_KP_LIST = [];
+let cybPage = 1, cybSortKey = '', cybSortDir = 1;
+const CYBF = { kp:[], status:[], x:[], search:'', anomali:false };
+
+// Rincian lock per POP sesuai konfirmasi: "2 lock · 1 DONE · 1 KUNCI RUSAK"
+function cybRincianLock(r) {
+  if(!r.jumlahLock) return '';
+  const bag = [];
+  if(r.lockDone) bag.push(r.lockDone + ' DONE');
+  Object.keys(r.lockLain || {}).forEach(k => bag.push(r.lockLain[k] + ' ' + k));
+  return r.jumlahLock + ' lock · ' + bag.join(' · ');
+}
+function cybAnomaliCell(r) {
+  if(!r.anomali || !r.anomali.length) return '<span class="text-gray-300">—</span>';
+  return '<span class="px-1 mr-1 rounded text-[8px] font-bold bg-purple-100 text-purple-700">' + r.anomali.length + '</span>'
+    + '<span class="text-[10px] text-purple-700" title="' + esc(r.anomali.join(' · ')) + '">' + esc(r.anomali[0]) + (r.anomali.length > 1 ? ' …' : '') + '</span>';
+}
+const TD = 'p-3 text-xs whitespace-nowrap';
+const TDW = w => 'p-3 text-xs max-w-[' + w + 'px] overflow-hidden text-ellipsis whitespace-nowrap';
+
+// ── Pengaturan per tab ──────────────────────────────────
+const CYB_CFG = {
+  pop: {
+    judul:'Resume POP Target Cyberlock', detail:'Detail POP Target', csv:'cyberlock_pop_target',
+    info:'Sumber: tab RAWDATA POP · POP dengan Jenis Kunci = Cyberkey · status dari kolom Wil KP Cyberlock & Konfirmasi POP',
+    urut:['Lengkap','Konfirmasi POP belum','Nama lock belum sesuai','Belum ada cyberlock'],
+    statusLabel:'Status', x:{field:'model', label:'Model'}, baik:['Lengkap'], baikLabel:'% POP Lengkap per KP',
+    cari:['popId','popName','kp','lockName','model'], grid:'xl:grid-cols-6', placeholder:'Cari POP ID / nama POP…',
+    kartu(a){
+      return [
+        {icon:'cell_tower', label:'Total POP Target', val:cybAngka(a.total), caption:'Jenis Kunci = Cyberkey', set:[]},
+        {icon:'verified', label:'Lengkap', val:cybAngka(a.n['Lengkap']), caption:cybPctTxt(a.n['Lengkap'], a.total) + ' dari ' + cybAngka(a.total) + ' POP', set:['Lengkap']},
+        {icon:'pending_actions', label:'Konfirmasi POP belum', val:cybAngka(a.n['Konfirmasi POP belum']), caption:'Nama lock ada, konfirmasi POP belum', set:['Konfirmasi POP belum']},
+        {icon:'edit_note', label:'Nama lock belum sesuai', val:cybAngka(a.n['Nama lock belum sesuai']), caption:'Konfirmasi POP ada, nama lock belum sesuai', set:['Nama lock belum sesuai']},
+        {icon:'lock_open', label:'Belum ada cyberlock', val:cybAngka(a.n['Belum ada cyberlock']), caption:cybPctTxt(a.n['Belum ada cyberlock'], a.total) + ' dari POP target', set:['Belum ada cyberlock']},
+        {anomali:true, val:cybAngka(a.anomali), caption:'Status maju tanpa lock DONE'}
+      ];
+    },
+    tl(r){
+      if(r.status === 'Konfirmasi POP belum') return {id:r.popId, nama:r.popName, temuan:[r.status], ket:'Lock: ' + (cybRincianLock(r) || 'tidak ada') + (r.lockName ? ' · ' + r.lockName : '')};
+      if(r.status === 'Nama lock belum sesuai') return {id:r.popId, nama:r.popName, temuan:[r.status], ket:'Lock: ' + (cybRincianLock(r) || 'tidak ada')};
+      return null;
+    },
+    tlSub:'POP yang statusnya Konfirmasi POP belum atau Nama lock belum sesuai — perlu dilengkapi tim KP.',
+    cols:[
+      {k:'baris', l:'Baris', num:true, r:r => '<td class="p-3 text-[10px] text-gray-400">' + r.baris + '</td>'},
+      {k:'popId', l:'POP ID', r:r => '<td class="' + TD + ' font-mono">' + esc(r.popId) + '</td>'},
+      {k:'popName', l:'Nama POP', r:r => '<td class="' + TDW(280) + '" title="' + esc(r.popName) + '">' + esc(r.popName) + '</td>'},
+      {k:'kp', l:'KP', r:r => '<td class="' + TD + '">' + esc(r.kp) + '</td>'},
+      {k:'popType', l:'Tipe', r:r => '<td class="' + TD + '">' + esc(r.popType) + '</td>'},
+      {k:'model', l:'Model', r:r => '<td class="' + TD + '">' + esc(r.model) + '</td>'},
+      {k:'status', l:'Status', st:true, c:' text-center', r:r => '<td class="p-3 text-center">' + cybBadge(r.status) + '</td>'},
+      {k:'jumlahLock', l:'Lock (per konfirmasi)', num:true, r:r => '<td class="' + TD + '">' + (r.jumlahLock ? esc(cybRincianLock(r)) : '<span class="text-gray-300">—</span>') + '</td>'},
+      {k:'anomali', l:'Anomali', r:r => '<td class="' + TDW(260) + '">' + cybAnomaliCell(r) + '</td>'}
+    ],
+    csvCols:[['baris','Baris Sheet'],['popId','POP ID'],['popName','Nama POP'],['kp','KP'],['popType','Tipe POP'],['model','Model'],['jenisKunci','Jenis Kunci'],['status','Status'],['lockName','Nama Lock (kolom Wil KP Cyberlock)'],['_lock','Lock per Konfirmasi'],['_anomali','Anomali']]
+  },
+  lock: {
+    judul:'Resume Cyberlock Terpasang', detail:'Detail Cyberlock', csv:'cyberlock_daftar_lock',
+    info:'Sumber: tab RAWDATA CYBERLOCK NEW · status = kolom Konfirmasi perubahan name cyberlock POP',
+    urut:null, statusLabel:'Konfirmasi', x:{field:'tipe', label:'Tipe Lock'}, baik:['DONE'], baikLabel:'% Lock DONE per KP',
+    cari:['sn','name','popName','popId','kp','tipe'], grid:'xl:grid-cols-5', placeholder:'Cari SN / nama lock / POP…',
+    kartu(a){
+      const masalah = a.statusList.filter(s => s !== 'DONE');
+      const nMasalah = masalah.reduce((s, k) => s + (a.n[k] || 0), 0);
+      const rincian = masalah.filter(k => a.n[k]).sort((x, y) => a.n[y] - a.n[x]).map(k => k.toLowerCase() + ' ' + a.n[k]).join(' · ');
+      // POP target yang punya ≥1 lock DONE (ikut filter KP)
+      const pop = (CYB_DATA.pop.rows || []).filter(p => !CYBF.kp.length || CYBF.kp.includes(p.kp || '—'));
+      const terpasang = pop.filter(p => p.lockDone > 0).length;
+      return [
+        {icon:'lock', label:'Total Lock', val:cybAngka(a.total), caption:'Baris terdaftar di RAWDATA CYBERLOCK NEW', set:[]},
+        {icon:'verified', label:'DONE', val:cybAngka(a.n['DONE']), caption:cybPctTxt(a.n['DONE'], a.total) + ' dari ' + cybAngka(a.total) + ' lock', set:['DONE']},
+        {icon:'build', label:'Bermasalah', val:cybAngka(nMasalah), caption:rincian || 'Tidak ada', set:masalah, warna:'red'},
+        {icon:'cell_tower', label:'POP Target Terpasang', val:cybAngka(terpasang), caption:'POP target dengan ≥1 lock DONE · dari ' + cybAngka(pop.length), warna:'blue'},
+        {anomali:true, val:cybAngka(a.anomali), caption:'Nama, POP, tipe, region, karakter'}
+      ];
+    },
+    tl(r){ return r.konfirmasi !== 'DONE' ? {id:r.sn, nama:r.name, temuan:[r.konfirmasi], ket:'POP: ' + (r.popId || r.popName || '—')} : null; },
+    tlSub:'Lock yang konfirmasinya belum DONE (rusak, replace, need delete, belum ada ID POP, belum terverifikasi, kosong).',
+    cols:[
+      {k:'baris', l:'Baris', num:true, r:r => '<td class="p-3 text-[10px] text-gray-400">' + r.baris + '</td>'},
+      {k:'sn', l:'SN', r:r => '<td class="' + TD + ' font-mono">' + esc(r.sn) + '</td>'},
+      {k:'name', l:'Nama Lock', r:r => '<td class="' + TDW(300) + '" title="' + esc(r.name) + '">' + esc(r.name) + '</td>'},
+      {k:'popId', l:'POP ID', r:r => '<td class="' + TD + ' font-mono" title="' + esc(r.popName) + '">' + (r.popId ? esc(r.popId) : '<span class="text-gray-300">—</span>') + '</td>'},
+      {k:'kp', l:'KP', r:r => '<td class="' + TD + '">' + esc(r.kp) + '</td>'},
+      {k:'tipe', l:'Tipe Lock', r:r => '<td class="' + TD + '">' + esc(r.tipe) + '</td>'},
+      {k:'konfirmasi', l:'Konfirmasi', st:true, c:' text-center', r:r => '<td class="p-3 text-center">' + cybBadge(r.konfirmasi) + '</td>'},
+      {k:'region', l:'Region', r:r => '<td class="' + TD + '">' + esc(r.region) + '</td>'},
+      {k:'anomali', l:'Anomali', r:r => '<td class="' + TDW(260) + '">' + cybAnomaliCell(r) + '</td>'}
+    ],
+    csvCols:[['baris','Baris Sheet'],['sn','SN'],['name','Nama Lock'],['popName','POP Name'],['popId','POP ID'],['kp','KP'],['tipeAsli','Tipe Lock (asli)'],['tipe','Tipe Lock (dirapikan)'],['konfirmasi','Konfirmasi'],['region','Region'],['_anomali','Anomali']]
+  },
+  key: {
+    judul:'Resume Cyber Key', detail:'Detail Cyber Key', csv:'cyberkey_daftar_key',
+    info:'Sumber: tab CYBERKEY EXPORT · status masa berlaku dari NEXT EXPIRATION · kondisi dari KEY NAME / PERSON',
+    urut:['Tanpa batas','Aktif','Habis ≤30 hari','Kedaluwarsa','Belum dikonfigurasi','Tidak terbaca'],
+    statusLabel:'Masa Berlaku', x:{field:'kondisi', label:'Kondisi'}, baik:['Tanpa batas','Aktif'], baikLabel:'% Key Berlaku per KP',
+    cari:['sn','keyName','person','kp','lokasi','penugasan'], grid:'xl:grid-cols-6', placeholder:'Cari SN / nama key / lokasi…',
+    kartu(a){
+      const tt = a.n['Tidak terbaca'] || 0;
+      const berlaku = (a.n['Tanpa batas'] || 0) + (a.n['Aktif'] || 0);
+      return [
+        {icon:'key', label:'Total Key', val:cybAngka(a.total), caption: tt ? tt + ' masa berlaku tidak terbaca → Anomali' : 'Baris terdaftar di CYBERKEY EXPORT', set:[]},
+        {icon:'verified', label:'Berlaku', val:cybAngka(berlaku), caption:'Tanpa batas ' + cybAngka(a.n['Tanpa batas']) + ' · Aktif ' + cybAngka(a.n['Aktif']) + ' · ' + cybPctTxt(berlaku, a.total), set:['Tanpa batas','Aktif']},
+        {icon:'hourglass_bottom', label:'Habis ≤30 hari', val:cybAngka(a.n['Habis ≤30 hari']), caption:'Perlu perpanjangan segera', set:['Habis ≤30 hari']},
+        {icon:'event_busy', label:'Kedaluwarsa', val:cybAngka(a.n['Kedaluwarsa']), caption:'Masa berlaku sudah lewat', set:['Kedaluwarsa']},
+        {icon:'settings', label:'Belum dikonfigurasi', val:cybAngka(a.n['Belum dikonfigurasi']), caption:'Key not Configured', set:['Belum dikonfigurasi']},
+        {anomali:true, val:cybAngka(a.anomali), caption:'Wilayah KP #N/A, masa berlaku tidak dikenal'}
+      ];
+    },
+    tl(r){
+      const t = [], ket = [];
+      if(r.status === 'Habis ≤30 hari') { t.push(r.status); ket.push('Habis ' + cybTgl(r.expTgl) + ' (' + r.sisaHari + ' hari lagi)'); }
+      if(r.status === 'Kedaluwarsa') { t.push(r.status); ket.push('Habis ' + cybTgl(r.expTgl) + ' (' + Math.abs(r.sisaHari) + ' hari lalu)'); }
+      if(r.kondisi && r.kondisi !== 'Normal') { t.push(r.kondisi); if(!ket.length) ket.push('Status sistem: ' + r.status); }
+      if(!t.length) return null;
+      if(r.lokasi) ket.push(r.lokasi);
+      return {id:r.sn, nama:r.keyName || '(tanpa nama)', temuan:t, ket:ket.join(' · '),
+        urut:(r.status === 'Habis ≤30 hari' ? 0 : r.status === 'Kedaluwarsa' ? 1 : 2) * 100000 + (r.sisaHari == null ? 0 : r.sisaHari + 50000)};
+    },
+    tlSub:'Key habis ≤30 hari, sudah kedaluwarsa, atau berkondisi hilang / rusak / belum diterbitkan (key hilang sebaiknya diblokir di sistem CyberKey).',
+    cols:[
+      {k:'baris', l:'Baris', num:true, r:r => '<td class="p-3 text-[10px] text-gray-400">' + r.baris + '</td>'},
+      {k:'sn', l:'SN', r:r => '<td class="' + TD + ' font-mono">' + esc(r.sn) + '</td>'},
+      {k:'keyName', l:'Nama Key', r:r => '<td class="' + TDW(260) + '" title="' + esc(r.keyName) + '">' + (r.keyName ? esc(r.keyName) : '<span class="text-gray-300">—</span>') + '</td>'},
+      {k:'kp', l:'KP', r:r => '<td class="' + TD + '">' + esc(r.kp) + '</td>'},
+      {k:'lokasi', l:'Penugasan', r:r => '<td class="' + TDW(200) + '" title="' + esc(r.penugasan) + '">' + (r.lokasi ? esc(r.lokasi) : '<span class="text-gray-300">—</span>') + '</td>'},
+      {k:'expTgl', l:'Berlaku s.d.', r:r => '<td class="' + TD + '">' + (r.expTgl ? cybTgl(r.expTgl) : esc(r.expAsli)) + '</td>'},
+      {k:'sisaHari', l:'Sisa (hari)', num:true, c:' text-center', r:r => '<td class="p-3 text-xs text-center font-bold ' + (r.sisaHari == null ? 'text-gray-300' : r.sisaHari < 0 ? 'text-red-600' : r.sisaHari <= 30 ? 'text-orange-600' : 'text-gray-600') + '">' + (r.sisaHari == null ? '—' : r.sisaHari) + '</td>'},
+      {k:'status', l:'Masa Berlaku', st:true, c:' text-center', r:r => '<td class="p-3 text-center">' + cybBadge(r.status) + '</td>'},
+      {k:'kondisi', l:'Kondisi', c:' text-center', r:r => '<td class="p-3 text-center">' + (r.kondisi === 'Normal' ? '<span class="text-[10px] text-gray-400">Normal</span>' : cybBadge(r.kondisi)) + '</td>'},
+      {k:'anomali', l:'Anomali', r:r => '<td class="' + TDW(240) + '">' + cybAnomaliCell(r) + '</td>'}
+    ],
+    csvCols:[['baris','Baris Sheet'],['sn','Serial Number'],['keyName','Key Name'],['person','Person'],['group','Group'],['penugasan','Wilayah KP (asli)'],['kp','KP'],['lokasi','Penugasan'],['expAsli','Next Expiration (asli)'],['expTgl','Berlaku s.d.'],['sisaHari','Sisa Hari'],['status','Masa Berlaku'],['kondisi','Kondisi'],['mac','Master of Access Code'],['_anomali','Anomali']]
+  }
+};
+const cybStatusField = () => CYB_TAB === 'lock' ? 'konfirmasi' : 'status';
+const cybRows = () => (CYB_DATA && CYB_DATA[CYB_TAB] && CYB_DATA[CYB_TAB].rows) || [];
+function cybUrutStatus() {
+  const c = CYB_CFG[CYB_TAB];
+  if(c.urut) return c.urut;
+  const ada = [...new Set(cybRows().map(r => r[cybStatusField()]))];
+  return ['DONE'].concat(ada.filter(s => s !== 'DONE').sort());
+}
+
+async function cybLoadData(force) {
+  if(loading.cyberlock) return;
+  loading.cyberlock = true;
+  const icon = document.getElementById('cyb-refreshIcon');
+  if(icon) icon.classList.add('spin');
+  try {
+    const json = await apiJson(API_CYBER + (force ? '?nocache=1' : ''));
+    if(!json || !json.pop || !json.lock || !json.key || !Array.isArray(json.pop.rows)) throw new Error('Format data tidak dikenal');
+    CYB_DATA = json;
+    loaded.cyberlock = true;
+    cybTampilDibuat();
+    cybSetTab(CYB_TAB, true);
+  } catch(err) {
+    console.error('Cyberlock load error:', err);
+    const msg = '<span class="text-red-500">Gagal memuat data: ' + esc(err.message) + '</span>';
+    document.getElementById('cyb-resume').innerHTML = '<p class="col-span-full text-xs text-center py-4">' + msg + '</p>';
+    document.getElementById('cyb-tblBody').innerHTML = '<tr><td class="p-8 text-center text-xs">' + msg + '</td></tr>';
+    document.getElementById('cyb-tlBody').innerHTML = '<tr><td class="p-6 text-center text-xs">' + msg + '</td></tr>';
+  } finally {
+    loading.cyberlock = false;
+    if(icon) icon.classList.remove('spin');
+  }
+}
+
+function cybTampilDibuat() {
+  const el = document.getElementById('cyb-dibuat');
+  if(!el || !CYB_DATA || !CYB_DATA.dibuat) return;
+  const d = new Date(CYB_DATA.dibuat);
+  el.textContent = isNaN(d) ? String(CYB_DATA.dibuat) : 'Data per ' + d.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+// Ganti tab: filter & urutan direset karena kolomnya berbeda
+function cybSetTab(tab, keepFilter) {
+  if(!CYB_CFG[tab]) return;
+  const ganti = tab !== CYB_TAB;
+  CYB_TAB = tab;
+  document.querySelectorAll('.cyb-tab-btn').forEach(b => {
+    b.className = 'cyb-tab-btn px-3 py-1.5 text-[10px] font-bold rounded ' + (b.dataset.tab === tab ? 'bg-[#00288e] text-white' : 'text-gray-500 hover:bg-white');
+  });
+  if(!loaded.cyberlock) return;
+  if(ganti || !keepFilter) {
+    CYBF.kp = []; CYBF.status = []; CYBF.x = []; CYBF.anomali = false; CYBF.search = '';
+    const si = document.getElementById('cyb-search'); if(si) si.value = '';
+    cybSortKey = ''; cybSortDir = 1; cybPage = 1;
+  }
+  const c = CYB_CFG[tab];
+  document.getElementById('cyb-tab-info').textContent = c.info;
+  document.getElementById('cyb-resumeTitle').textContent = c.judul;
+  document.getElementById('cyb-detailTitle').textContent = c.detail;
+  document.getElementById('cyb-chartTitle').textContent = 'Sebaran ' + c.statusLabel + ' per Wilayah (KP)';
+  document.getElementById('cyb-listTitle').textContent = c.baikLabel;
+  document.getElementById('cyb-tlSub').textContent = c.tlSub;
+  const si = document.getElementById('cyb-search'); if(si) si.placeholder = c.placeholder;
+  const s = CYB_DATA.sumber || {};
+  document.getElementById('cyb-sumber').textContent = 'Spreadsheet RAWDATA CYBERKEY & CYBERLOCK · ' + (CYB_DATA.versi || '')
+    + (CYB_DATA.hariIni ? ' · tanggal acuan ' + cybTgl(CYB_DATA.hariIni) : '');
+  // GAS lama (v1.0) belum punya anomali / kondisi / lock per konfirmasi
+  const vm = String(CYB_DATA.versi || '').match(/v(\d+)\.(\d+)/);
+  if(!vm || (+vm[1] === 1 && +vm[2] < 1)) document.getElementById('cyb-sumber').textContent += ' · ⚠ GAS belum v1.1: anomali, kondisi key, dan lock per konfirmasi belum tersedia — deploy versi baru';
+  const grid = document.getElementById('cyb-resume');
+  grid.className = 'p-4 grid grid-cols-2 md:grid-cols-3 ' + c.grid + ' gap-3';
+  cybBangunMenu();
+  cybBangunHead();
+  cybApplyFilter();
+}
+
+function cybBangunMenu() {
+  const c = CYB_CFG[CYB_TAB], rows = cybRows();
+  const uniq = f => [...new Set(rows.map(r => r[f] || '—'))].sort((a, b) => String(a).localeCompare(String(b), 'id'));
+  const isi = { kp:uniq('kp'), status:cybUrutStatus().filter(s => rows.some(r => r[cybStatusField()] === s)), x:uniq(c.x.field) };
+  const lbl = { kp:'Wilayah (KP)', status:c.statusLabel, x:c.x.label };
+  Object.keys(isi).forEach(k => {
+    const menu = document.getElementById('ms-cyb-' + k + '-menu');
+    if(menu) menu.innerHTML = isi[k].map(v => '<label class="ms-item"><input type="checkbox" value="' + esc(v) + '"' + (CYBF[k].includes(v) ? ' checked' : '')
+      + ' onchange="cybMsChange(\'' + k + '\')">' + esc(v) + '</label>').join('');
+    const l = document.getElementById('ms-cyb-' + k + '-label');
+    if(l) { l.dataset.dasar = lbl[k]; }
+    cybSyncMs(k);
+  });
+}
+function cybToggleMs(key) {
+  const menu = document.getElementById('ms-cyb-' + key + '-menu');
+  if(!menu) return;
+  const tertutup = menu.classList.contains('hidden');
+  document.querySelectorAll('.ms-menu').forEach(m => m.classList.add('hidden'));
+  if(tertutup) menu.classList.remove('hidden');
+}
+function cybSyncMs(key) {
+  const menu = document.getElementById('ms-cyb-' + key + '-menu');
+  if(menu) menu.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = CYBF[key].includes(cb.value); });
+  const l = document.getElementById('ms-cyb-' + key + '-label');
+  if(l) { const d = l.dataset.dasar || key; l.textContent = CYBF[key].length ? d + ' (' + CYBF[key].length + ')' : d; }
+  const w = document.getElementById('ms-cyb-' + key);
+  if(w) w.classList.toggle('ms-active', CYBF[key].length > 0);
+}
+function cybMsChange(key) {
+  const menu = document.getElementById('ms-cyb-' + key + '-menu');
+  if(!menu) return;
+  CYBF[key] = [...menu.querySelectorAll('input:checked')].map(el => el.value);
+  cybSyncMs(key); cybPage = 1; cybApplyFilter();
+}
+const cybSama = (a, b) => a.length === b.length && a.every(v => b.includes(v));
+// Klik card: filter status sesuai card (klik lagi = lepas). Card Total melepas filter status.
+function cybKartu(i) {
+  const set = (CYB_KARTU[i] && CYB_KARTU[i].set) || [];
+  CYBF.status = (!set.length || cybSama(CYBF.status, set)) ? [] : set.slice();
+  cybSyncMs('status'); cybPage = 1; cybApplyFilter();
+}
+function cybSetAnomali() { CYBF.anomali = !CYBF.anomali; cybPage = 1; cybApplyFilter(); }
+function cybSetKP(kp) {
+  CYBF.kp = (CYBF.kp.length === 1 && CYBF.kp[0] === kp) ? [] : [kp];
+  cybSyncMs('kp'); cybPage = 1; cybApplyFilter();
+}
+function cybResetFilter() {
+  CYBF.kp = []; CYBF.status = []; CYBF.x = []; CYBF.anomali = false; CYBF.search = '';
+  const si = document.getElementById('cyb-search'); if(si) si.value = '';
+  ['kp','status','x'].forEach(cybSyncMs);
+  cybPage = 1;
+  if(loaded.cyberlock) cybApplyFilter();
+}
+
+function cybHitung(rows) {
+  const f = cybStatusField(), a = {total:rows.length, n:{}, anomali:0, byKP:{}};
+  rows.forEach(r => {
+    const s = r[f], kp = r.kp || '—';
+    a.n[s] = (a.n[s] || 0) + 1;
+    if(r.anomali && r.anomali.length) a.anomali++;
+    const o = (a.byKP[kp] = a.byKP[kp] || {total:0, n:{}});
+    o.total++; o.n[s] = (o.n[s] || 0) + 1;
+  });
+  a.statusList = cybUrutStatus();
+  return a;
+}
+
+function cybApplyFilter() {
+  if(!loaded.cyberlock) return;
+  const c = CYB_CFG[CYB_TAB], f = cybStatusField();
+  CYBF.search = (document.getElementById('cyb-search')?.value || '').trim().toLowerCase();
+  const chk = (arr, v) => !arr.length || arr.includes(v || '—');
+  CYB_FILTERED = cybRows().filter(r => {
+    if(!chk(CYBF.kp, r.kp)) return false;
+    if(!chk(CYBF.status, r[f])) return false;
+    if(!chk(CYBF.x, r[c.x.field])) return false;
+    if(CYBF.anomali && !(r.anomali && r.anomali.length)) return false;
+    if(CYBF.search) {
+      const t = c.cari.map(k => String(r[k] || '')).join('|').toLowerCase();
+      if(!t.includes(CYBF.search)) return false;
+    }
+    return true;
+  });
+  cybApplySort();
+  const a = cybHitung(CYB_FILTERED);
+  cybRenderResume(a);
+  cybRenderChart(a);
+  cybRenderList(a);
+  cybRenderTL();
+  cybRenderTable();
+  cybUpdateLabel();
+}
+
+function cybRenderResume(a) {
+  CYB_KARTU = CYB_CFG[CYB_TAB].kartu(a);
+  document.getElementById('cyb-resume').innerHTML = CYB_KARTU.map((k, i) => {
+    if(k.anomali) return kartuResume({icon:'rule', label:'Anomali Data', val:k.val, caption:k.caption,
+      cls:'bg-purple-50 border-purple-200 text-purple-800', iconCls:'bg-white/80 text-purple-600',
+      onclick:'cybSetAnomali()', title:'Klik untuk menampilkan / melepas baris dengan anomali data'});
+    const st = k.set && k.set.length === 1 ? k.set[0] : null;
+    const wn = k.warna || (st ? CYB_STATUS_WARNA[st] : null);
+    const gaya = { green:['bg-green-50 border-green-200 text-green-800','text-green-600'], red:['bg-red-50 border-red-200 text-red-800','text-red-600'],
+      orange:['bg-orange-50 border-orange-200 text-orange-800','text-orange-600'], blue:['bg-blue-50 border-blue-200 text-blue-800','text-blue-600'],
+      gray:['bg-gray-50 border-gray-200 text-gray-700','text-gray-500'], purple:['bg-purple-50 border-purple-200 text-purple-800','text-purple-600'] }[wn];
+    const bisaKlik = Array.isArray(k.set) && (k.set.length || CYBF.status.length);
+    return kartuResume({icon:k.icon, label:k.label, val:k.val, caption:k.caption,
+      cls: gaya ? gaya[0] : null, iconCls: gaya ? 'bg-white/80 ' + gaya[1] : null,
+      onclick: bisaKlik ? 'cybKartu(' + i + ')' : '', aktif: !!(k.set && k.set.length && cybSama(CYBF.status, k.set)),
+      title: k.set && k.set.length ? 'Klik untuk filter ' + k.label : (bisaKlik ? 'Klik untuk lepas filter status' : '')});
+  }).join('');
+}
+
+function cybRenderChart(a) {
+  const ent = Object.entries(a.byKP).sort((x, y) => y[1].total - x[1].total);
+  const labels = ent.map(e => e[0]);
+  const sts = a.statusList.filter(s => ent.some(e => e[1].n[s]));
+  rebuildChart('cyb-kpChart', {
+    type:'bar',
+    data:{labels, datasets: sts.map(s => ({label:s, data:ent.map(e => e[1].n[s] || 0), backgroundColor:cybW(s).hex, borderRadius:3, stack:'s'}))},
+    options:{responsive:true, maintainAspectRatio:false, indexAxis:'y',
+      plugins:{legend:{position:'bottom', labels:{font:{size:9}, boxWidth:8, padding:8}}},
+      scales:{x:{stacked:true, beginAtZero:true, ticks:{font:{size:9}, precision:0}}, y:{stacked:true, grid:{display:false}, ticks:{font:{size:9}}}},
+      onClick(evt, els){ if(els.length) cybSetKP(labels[els[0].index]); }
+    }
+  });
+}
+
+function cybRenderList(a) {
+  const c = CYB_CFG[CYB_TAB];
+  const ent = Object.entries(a.byKP).map(([kp, o]) => {
+    const baik = c.baik.reduce((s, k) => s + (o.n[k] || 0), 0);
+    return {kp, baik, total:o.total, pct:cybPct(baik, o.total)};
+  }).sort((x, y) => y.total - x.total);
+  CYB_KP_LIST = ent.map(o => o.kp);
+  document.getElementById('cyb-listSub').textContent = 'Basis = seluruh baris tab ini per KP · klik untuk filter.';
+  const el = document.getElementById('cyb-kpList');
+  if(!ent.length) { el.innerHTML = '<p class="text-[10px] text-gray-400 text-center py-4">Tidak ada data</p>'; return; }
+  el.innerHTML = ent.map((o, i) => {
+    const warna = o.pct >= 80 ? '#1D9E75' : o.pct >= 50 ? '#EF9F27' : '#E24B4A';
+    const aktif = CYBF.kp.length === 1 && CYBF.kp[0] === o.kp;
+    return '<div class="cursor-pointer rounded-lg px-2 py-1.5 hover:bg-[#f2f3ff]' + (aktif ? ' ring-2 ring-[#00288e] ring-offset-1' : '') + '" onclick="cybSetKP(CYB_KP_LIST[' + i + '])">'
+      + '<div class="flex justify-between items-center mb-1"><span class="text-[10px] font-semibold text-[#131b2e]">' + esc(o.kp) + '</span>'
+      + '<span class="text-[10px] text-gray-500"><b style="color:' + warna + '">' + o.pct.toLocaleString('id-ID') + '%</b> · ' + o.baik + '/' + o.total + '</span></div>'
+      + '<div class="h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:' + Math.min(100, o.pct) + '%;background:' + warna + '"></div></div></div>';
+  }).join('');
+}
+
+function cybRenderTL() {
+  const c = CYB_CFG[CYB_TAB];
+  const TH = 'p-2.5 text-[9px] font-bold text-gray-400 border-b border-gray-100';
+  const idLbl = CYB_TAB === 'pop' ? 'POP ID' : 'SN', nmLbl = CYB_TAB === 'pop' ? 'Nama POP' : CYB_TAB === 'lock' ? 'Nama Lock' : 'Nama Key';
+  document.getElementById('cyb-tlHead').innerHTML = ['Baris', idLbl, nmLbl, 'KP', 'Temuan', 'Keterangan'].map(x => '<th class="' + TH + '">' + x + '</th>').join('');
+  const daftar = [];
+  CYB_FILTERED.forEach(r => { const t = c.tl(r); if(t) { t.r = r; daftar.push(t); } });
+  daftar.sort((x, y) => (x.urut || 0) - (y.urut || 0) || x.r.baris - y.r.baris);
+  document.getElementById('cyb-tlCount').textContent = '(' + daftar.length + ')';
+  const tb = document.getElementById('cyb-tlBody');
+  if(!daftar.length) { tb.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-gray-400 text-xs">Tidak ada yang perlu ditindaklanjuti pada filter ini</td></tr>'; return; }
+  tb.innerHTML = daftar.map(o => '<tr class="hover:bg-[#f2f3ff] border-b border-gray-50">'
+    + '<td class="p-2.5 text-[10px] text-gray-400">' + o.r.baris + '</td>'
+    + '<td class="p-2.5 text-xs font-mono whitespace-nowrap">' + esc(o.id) + '</td>'
+    + '<td class="p-2.5 text-xs max-w-[280px] overflow-hidden text-ellipsis whitespace-nowrap" title="' + esc(o.nama) + '">' + esc(o.nama) + '</td>'
+    + '<td class="p-2.5 text-xs whitespace-nowrap">' + esc(o.r.kp) + '</td>'
+    + '<td class="p-2.5 whitespace-nowrap">' + o.temuan.map(cybBadge).join(' ') + '</td>'
+    + '<td class="p-2.5 text-xs">' + esc(o.ket) + '</td></tr>').join('');
+}
+
+function cybBangunHead() {
+  const TH = 'p-3 text-[9px] font-bold text-gray-400 border-b border-gray-100 whitespace-nowrap';
+  document.getElementById('cyb-head').innerHTML = '<th class="' + TH + '">#</th>' + CYB_CFG[CYB_TAB].cols.map(col =>
+    col.k === 'anomali' ? '<th class="' + TH + '">' + col.l + '</th>'
+    : '<th class="' + TH + (col.c || '') + ' cursor-pointer select-none hover:text-[#00288e]" onclick="cybSortBy(\'' + col.k + '\')">' + col.l
+      + ' <span id="cyb-sort-' + col.k + '" class="' + (col.k === cybSortKey ? 'text-[#00288e]' : 'text-gray-300') + '">' + (col.k === cybSortKey ? (cybSortDir === 1 ? '▲' : '▼') : '↕') + '</span></th>').join('');
+}
+
+function cybApplySort() {
+  if(!cybSortKey) return;
+  const col = CYB_CFG[CYB_TAB].cols.find(c => c.k === cybSortKey);
+  if(!col) return;
+  const k = cybSortKey, d = cybSortDir, urut = cybUrutStatus();
+  CYB_FILTERED.sort((a, b) => {
+    if(col.num) { // nilai kosong selalu di bawah
+      if(a[k] == null || b[k] == null) return (a[k] == null) - (b[k] == null);
+      return d * (a[k] - b[k]); }
+    if(col.st) return d * (urut.indexOf(a[k]) - urut.indexOf(b[k]));
+    return d * String(a[k] || '').localeCompare(String(b[k] || ''), 'id', {numeric:true, sensitivity:'base'});
+  });
+}
+function cybSortBy(key) {
+  if(cybSortKey === key) cybSortDir = -cybSortDir; else { cybSortKey = key; cybSortDir = 1; }
+  cybApplySort(); cybBangunHead(); cybPage = 1; cybRenderTable();
+}
+
+function cybRenderTable() {
+  const cols = CYB_CFG[CYB_TAB].cols, span = cols.length + 1;
+  const tb = document.getElementById('cyb-tblBody'), n = CYB_FILTERED.length;
+  const ri = document.getElementById('cyb-rangeInfo'), ti = document.getElementById('cyb-totalInfo');
+  if(!n) {
+    tb.innerHTML = '<tr><td colspan="' + span + '" class="p-8 text-center text-gray-400 text-xs">Tidak ada data</td></tr>';
+    buildPagination('cyb-pgBtns', 1, 0, CYB_PAGE_SIZE, 'cybGoPage');
+    if(ri) ri.textContent = '0'; if(ti) ti.textContent = '0';
+    return;
+  }
+  const start = (cybPage - 1) * CYB_PAGE_SIZE;
+  tb.innerHTML = CYB_FILTERED.slice(start, start + CYB_PAGE_SIZE).map((r, i) =>
+    '<tr class="hover:bg-[#f2f3ff] transition-colors border-b border-gray-50"><td class="p-3 text-[9px] text-gray-300">' + (start + i + 1) + '</td>'
+    + cols.map(col => col.r(r)).join('') + '</tr>').join('');
+  const {s, e} = buildPagination('cyb-pgBtns', cybPage, n, CYB_PAGE_SIZE, 'cybGoPage');
+  if(ri) ri.textContent = s + '–' + e; if(ti) ti.textContent = n.toLocaleString('id-ID');
+}
+function cybGoPage(p) {
+  cybPage = Math.max(1, Math.min(p, Math.ceil(CYB_FILTERED.length / CYB_PAGE_SIZE) || 1));
+  cybRenderTable();
+}
+
+function cybUpdateLabel() {
+  const c = CYB_CFG[CYB_TAB], parts = [];
+  const lbl = { kp:'Wilayah (KP)', status:c.statusLabel, x:c.x.label };
+  ['kp','status','x'].forEach(k => { if(CYBF[k].length) parts.push(lbl[k] + ': ' + (CYBF[k].length <= 2 ? CYBF[k].join(', ') : CYBF[k].length + ' dipilih')); });
+  if(CYBF.anomali) parts.push('Anomali data');
+  if(CYBF.search) parts.push('"' + CYBF.search + '"');
+  const el = document.getElementById('cyb-filterLabel');
+  if(el) el.textContent = parts.length ? 'Filter: ' + parts.join(' · ') : 'Menampilkan semua data';
+}
+
+function cybExportCSV() {
+  const c = CYB_CFG[CYB_TAB];
+  const out = [c.csvCols.map(x => x[1]).join(',')];
+  CYB_FILTERED.forEach(r => out.push(c.csvCols.map(([k]) => {
+    const v = k === '_anomali' ? (r.anomali || []).join(' | ') : k === '_lock' ? cybRincianLock(r) : r[k];
+    return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  }).join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + out.join('\n')], {type:'text/csv;charset=utf-8;'}));
+  a.download = c.csv + '_' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+}
+
 
 // ══════════════════════════════════════════════════════════
 // MODULE: PM ISP (prefix: pmIsp)
