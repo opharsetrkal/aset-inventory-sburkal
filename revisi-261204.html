@@ -6576,7 +6576,7 @@ let STK_DATA = null, STK_ROWS = [], STK_FILTERED = [], STK_DUP = {}, STK_MODEL_L
 let stkPage = 1, stkSortKey = '', stkSortDir = 1;
 const STKF = { kp:[], status:[], tipe:[], model:[], search:'', temuan:false };
 
-// Temuan Data = masalah kualitas data di luar status eviden (tidak dobel dengan Need Delete / Perlu Tindak Lanjut):
+// Anomali Data = masalah kualitas data di luar status eviden (tidak dobel dengan Need Delete / Perlu Tindak Lanjut):
 //   1) Eviden ganda : tautan sama dipakai >1 POP
 //   2) ID ≠ nama    : nama POP tidak diawali POP ID (konvensi nama di sheet: "<POP ID>_<nama>")
 function stkIdBeda(r) {
@@ -6766,10 +6766,10 @@ function stkRenderResume(a) {
       cls:c.cls, iconCls:c.iconCls, onclick:"stkSetFilter('status','" + s + "')", aktif:aktifSt === s,
       title:'Klik untuk filter status ' + s});
   });
-  h += kartuResume({icon:'rule', label:'Temuan Data', val:a.temuan.toLocaleString('id-ID'),
+  h += kartuResume({icon:'rule', label:'Anomali Data', val:a.temuan.toLocaleString('id-ID'),
     caption:'Eviden ganda ' + a.dup + ' · ID ≠ nama ' + a.idBeda,
     cls:'bg-purple-50 border-purple-200 text-purple-800', iconCls:'bg-white/80 text-purple-600',
-    onclick:'stkSetTemuan()', aktif:STKF.temuan, title:'Klik untuk menampilkan baris dengan temuan data'});
+    onclick:'stkSetTemuan()', title:'Klik untuk menampilkan / melepas baris dengan anomali data'});
   document.getElementById('stk-resume').innerHTML = h;
 }
 
@@ -6905,7 +6905,7 @@ function stkUpdateLabel() {
   Object.keys(STK_MS_LABEL).forEach(k => {
     if(STKF[k].length) parts.push(STK_MS_LABEL[k] + ': ' + (STKF[k].length <= 2 ? STKF[k].join(', ') : STKF[k].length + ' dipilih'));
   });
-  if(STKF.temuan) parts.push('Temuan data');
+  if(STKF.temuan) parts.push('Anomali data');
   if(STKF.search) parts.push('"' + STKF.search + '"');
   const el = document.getElementById('stk-filterLabel');
   if(el) el.textContent = parts.length ? 'Filter: ' + parts.join(' · ') : 'Menampilkan semua data';
