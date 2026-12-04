@@ -184,6 +184,11 @@ html,body   { height:100%; overflow:hidden; }
     <span class="material-symbols-outlined text-[18px] flex-shrink-0">lock</span>
     <span class="text-[10px] font-medium leading-tight">Cyberlock &amp; Key</span>
   </button>
+  <button onclick="navigateTo('healthy')" id="nav-healthy"
+    class="sb-item nav-btn flex items-center gap-2 px-2 py-2 rounded-lg transition-colors text-left w-full">
+    <span class="material-symbols-outlined text-[18px] flex-shrink-0">monitor_heart</span>
+    <span class="text-[10px] font-medium leading-tight">Healthy Index POP</span>
+  </button>
 <div class="sb-divider"></div>
 
   <!-- INVENTORY GROUP -->
@@ -339,6 +344,19 @@ html,body   { height:100%; overflow:hidden; }
                 <span class="material-symbols-outlined text-[14px] text-gray-300">chevron_right</span>
               </div>
               <div id="home-cyber-content">
+                <div class="flex gap-2"><div class="skeleton h-10 rounded-lg flex-1"></div><div class="skeleton h-10 rounded-lg flex-1"></div></div>
+              </div>
+            </div>
+            <!-- Healthy Index POP card -->
+            <div class="cf rounded-xl border border-gray-200 p-3 hover:border-[#00288e] transition-colors" onclick="navigateTo('healthy')">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[16px] text-[#00288e]">monitor_heart</span>
+                  <p class="text-[10px] font-bold">Healthy Index POP</p>
+                </div>
+                <span class="material-symbols-outlined text-[14px] text-gray-300">chevron_right</span>
+              </div>
+              <div id="home-healthy-content">
                 <div class="flex gap-2"><div class="skeleton h-10 rounded-lg flex-1"></div><div class="skeleton h-10 rounded-lg flex-1"></div></div>
               </div>
             </div>
@@ -1451,6 +1469,124 @@ html,body   { height:100%; overflow:hidden; }
     </main>
   </div>
 
+  <!-- ======================================================
+    PAGE: HEALTHY INDEX POP (prefix: hlt)
+  ====================================================== -->
+  <div id="page-healthy" class="page">
+    <main class="pt-4 pb-4 px-3 md:px-6 w-full max-w-[1600px] mx-auto space-y-4">
+
+      <!-- Resume -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-gray-100">
+          <p class="text-sm font-bold text-[#131b2e]">Resume Healthy Index POP</p>
+          <p class="text-[10px] text-gray-400" id="hlt-sumber">Sumber: tab healthy index</p>
+        </div>
+        <div class="p-4 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3" id="hlt-resume">
+          <div class="skeleton h-20 rounded-xl"></div><div class="skeleton h-20 rounded-xl"></div><div class="skeleton h-20 rounded-xl"></div><div class="skeleton h-20 rounded-xl"></div><div class="skeleton h-20 rounded-xl"></div><div class="skeleton h-20 rounded-xl"></div>
+        </div>
+        <p class="px-4 pb-3 -mt-1 text-[10px] text-gray-500" id="hlt-catatan"></p>
+      </section>
+
+      <!-- Filter Data -->
+      <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
+        <p class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2 flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px]">filter_alt</span> Filter Data
+          <span class="text-[9px] font-normal normal-case text-gray-300 ml-1">— mempengaruhi seluruh tampilan modul ini</span>
+        </p>
+        <div class="flex flex-wrap gap-1.5 items-center">
+          <div class="ms-wrap relative" id="ms-hlt-kp">
+            <button class="ms-btn text-[10px] h-7 px-2 border border-gray-200 rounded-lg bg-[#f2f3ff] text-gray-600 flex items-center gap-1 hover:border-[#00288e]" onclick="hltToggleMs('kp')">
+              <span id="ms-hlt-kp-label">Wilayah (KP)</span><span class="material-symbols-outlined text-[12px]">expand_more</span>
+            </button>
+            <div class="ms-menu hidden absolute top-8 left-0 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[180px] max-h-48 overflow-y-auto" id="ms-hlt-kp-menu"></div>
+          </div>
+          <div class="ms-wrap relative" id="ms-hlt-kategori">
+            <button class="ms-btn text-[10px] h-7 px-2 border border-gray-200 rounded-lg bg-[#f2f3ff] text-gray-600 flex items-center gap-1 hover:border-[#00288e]" onclick="hltToggleMs('kategori')">
+              <span id="ms-hlt-kategori-label">Kategori</span><span class="material-symbols-outlined text-[12px]">expand_more</span>
+            </button>
+            <div class="ms-menu hidden absolute top-8 left-0 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[180px] max-h-48 overflow-y-auto" id="ms-hlt-kategori-menu"></div>
+          </div>
+          <div class="ms-wrap relative" id="ms-hlt-tipe">
+            <button class="ms-btn text-[10px] h-7 px-2 border border-gray-200 rounded-lg bg-[#f2f3ff] text-gray-600 flex items-center gap-1 hover:border-[#00288e]" onclick="hltToggleMs('tipe')">
+              <span id="ms-hlt-tipe-label">Tipe POP</span><span class="material-symbols-outlined text-[12px]">expand_more</span>
+            </button>
+            <div class="ms-menu hidden absolute top-8 left-0 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[140px] max-h-48 overflow-y-auto" id="ms-hlt-tipe-menu"></div>
+          </div>
+          <div class="ms-wrap relative" id="ms-hlt-komponen">
+            <button class="ms-btn text-[10px] h-7 px-2 border border-gray-200 rounded-lg bg-[#f2f3ff] text-gray-600 flex items-center gap-1 hover:border-[#00288e]" onclick="hltToggleMs('komponen')">
+              <span id="ms-hlt-komponen-label">Data Tersedia</span><span class="material-symbols-outlined text-[12px]">expand_more</span>
+            </button>
+            <div class="ms-menu hidden absolute top-8 left-0 bg-white border border-gray-200 rounded-lg shadow-lg z-50 min-w-[180px] max-h-48 overflow-y-auto" id="ms-hlt-komponen-menu"></div>
+          </div>
+          <input type="text" id="hlt-search" oninput="hltApplyFilter()" placeholder="Cari POP ID / nama / kabupaten…"
+            class="text-[10px] h-7 px-2 border border-gray-200 rounded-lg bg-[#f2f3ff] text-gray-600 w-40 md:w-56">
+        </div>
+      </section>
+
+      <!-- Grafik -->
+      <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-gray-100">
+            <p class="text-sm font-bold text-[#131b2e]">Kategori Kesehatan per Wilayah (KP)</p>
+            <p class="text-[10px] text-gray-400">Jumlah POP aktif per kategori · klik bar untuk filter.</p>
+          </div>
+          <div class="p-4">
+            <div style="position:relative;height:260px"><canvas id="hlt-kpChart"></canvas></div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-gray-100">
+            <p class="text-sm font-bold text-[#131b2e]">Kelengkapan Data per Komponen</p>
+            <p class="text-[10px] text-gray-400">POP yang datanya sudah ada · bobot sesuai rumus sheet · klik untuk filter.</p>
+          </div>
+          <div id="hlt-kompList" class="p-4 space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- Tindak Lanjut -->
+      <section class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-gray-100">
+          <p class="text-sm font-bold text-[#131b2e]">Tindak Lanjut <span class="text-[10px] font-normal text-gray-400" id="hlt-tlCount"></span></p>
+          <p class="text-[10px] text-gray-400">POP Kritis dan Waspada, diurutkan dari skor terendah, dengan komponen penyebab skor turun.</p>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar max-h-[360px]">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-gray-50 sticky top-0"><tr>
+              <th class="p-2.5 text-[9px] font-bold text-gray-400 border-b border-gray-100">Baris</th><th class="p-2.5 text-[9px] font-bold text-gray-400 border-b border-gray-100">POP ID</th><th class="p-2.5 text-[9px] font-bold text-gray-400 border-b border-gray-100">Nama POP</th>
+              <th class="p-2.5 text-[9px] font-bold text-gray-400 border-b border-gray-100">KP</th><th class="p-2.5 text-[9px] font-bold text-gray-400 border-b border-gray-100">Kategori · Skor</th><th class="p-2.5 text-[9px] font-bold text-gray-400 border-b border-gray-100">Penyebab</th>
+            </tr></thead>
+            <tbody id="hlt-tlBody"><tr><td colspan="6" class="p-6 text-center text-gray-400 text-xs">Memuat data…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Detail -->
+      <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div class="px-4 py-3 border-b border-gray-100 flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <p class="text-sm font-bold text-[#131b2e]">Detail Healthy Index POP</p>
+            <p class="text-[10px] text-gray-400" id="hlt-filterLabel">Menampilkan semua POP aktif</p>
+          </div>
+          <button onclick="hltExportCSV()" class="flex items-center gap-1 px-2.5 py-1.5 text-[10px] font-semibold border border-gray-200 rounded hover:bg-gray-50 no-print">
+            <span class="material-symbols-outlined text-[13px]">download</span> Ekspor CSV
+          </button>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse" style="min-width:1300px">
+            <thead class="bg-gray-50 sticky top-0"><tr id="hlt-head"></tr></thead>
+            <tbody id="hlt-tblBody"><tr><td colspan="14" class="p-10 text-center text-gray-400 text-xs">Memuat data…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="p-3 border-t border-gray-100 flex flex-wrap justify-between items-center gap-2">
+          <p class="text-[10px] text-gray-400">
+            <span class="font-bold" id="hlt-rangeInfo">—</span> dari <span class="font-bold" id="hlt-totalInfo">—</span> data
+          </p>
+          <div class="flex gap-1" id="hlt-pgBtns"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
   <div id="page-sid_bb" class="page"><main class="pt-4 pb-4 px-3 md:px-6 w-full max-w-[1600px] mx-auto"><div class="flex flex-col items-center justify-center h-64 text-gray-400"><span class="material-symbols-outlined text-[48px] mb-3">hub</span><p class="text-sm font-bold mb-2">SID Backbone</p><p class="text-[10px] mb-4">Data SID Backbone tersedia di modul WIG Penguatan Aset</p><button onclick="navigateTo('wig')" class="px-4 py-2 bg-[#00288e] text-white text-xs font-bold rounded-lg hover:bg-[#001f6e]">Buka WIG Aset</button></div></main></div>
   <div id="page-uplink_olt" class="page"><main class="pt-4 pb-4 px-3 md:px-6 w-full max-w-[1600px] mx-auto"><div class="flex flex-col items-center justify-center h-64 text-gray-400"><span class="material-symbols-outlined text-[48px] mb-3">router</span><p class="text-sm font-bold mb-2">Uplink OLT</p><p class="text-[10px] mb-4">Data Uplink OLT tersedia di modul WIG Penguatan Aset</p><button onclick="navigateTo('wig')" class="px-4 py-2 bg-[#00288e] text-white text-xs font-bold rounded-lg hover:bg-[#001f6e]">Buka WIG Aset</button></div></main></div>
 
@@ -2381,6 +2517,7 @@ const API_PMISP      = 'https://script.google.com/macros/s/AKfycbxEIBqNWqVSgfsol
 const API_HAR      = 'https://script.google.com/macros/s/AKfycbxRCZSsvrhw0HB9wJleABO42Xpx83lXgatV2wRQlt35Hxl_Zyjj0vYAPPBd-X6NTxsOwA/exec';
 const API_PMOSP      = 'https://script.google.com/macros/s/AKfycby2-5gU-v_7A0Vpl1SKhmQjkC0Ooaa0tYoLUMNOOHyQD0HWh_W6ai7E62_XOGmoQgrwfQ/exec';
 const API_CYBER      = 'https://script.google.com/macros/s/AKfycbxfKLDrDWaKjj4f41jc-d9o_-W6VIDhkeh_mSerikUc9hst9BsbibuD46oDSkfeA4jN/exec'; // CodeCyberlockKey v1.1
+const API_HEALTHY    = 'https://script.google.com/macros/s/AKfycbwMMIVgBvoUizWMvx3Qa0Jwe3SKlyd3sUn7aCRVUZIB9pPdBj4KiBgmov2GcfuXOLpk/exec'; // CodeHealthyIndex v1.1
 const API_STIKER     = 'https://script.google.com/macros/s/AKfycbwUe812nDarempgDPoCh8iZ_26k7beLGccwpl7o7KmptVtyjmLiLjvJb3s4TIdsoRDQ/exec'; // CodeStikerPOP v1.2
 
 // ══════════════════════════════════════════════════════════
@@ -2419,7 +2556,7 @@ function cekRefreshDitunda(json, nama) {
 }
 const API_NAMA = {};
 [[API_KEUANGAN,'Keuangan'],[API_STOK,'Stok'],[API_PENYERAPAN,'Penyerapan'],[API_WIG,'WIG'],
- [API_DOKTEK,'Doktek'],[API_PMISP,'PM ISP'],[API_HAR,'HAR'],[API_PMOSP,'PM OSP'],[API_STIKER,'Stiker POP'],[API_CYBER,'Cyberlock & Key']].forEach(function(a){API_NAMA[a[0]]=a[1];});
+ [API_DOKTEK,'Doktek'],[API_PMISP,'PM ISP'],[API_HAR,'HAR'],[API_PMOSP,'PM OSP'],[API_STIKER,'Stiker POP'],[API_CYBER,'Cyberlock & Key'],[API_HEALTHY,'Healthy Index']].forEach(function(a){API_NAMA[a[0]]=a[1];});
 const API_STALE = {};   // kunci -> {nama, ts}
 function apiKunci(url){ return 'api:' + String(url).replace(/[?&]nocache=1/,''); }
 function apiNamaDari(url){
@@ -2499,6 +2636,7 @@ const PAGE_CONFIG = {
   doktek:     { title:'Kendala Doktek (Corporate)', icon:'folder_open'    },
   stiker:     { title:'Stiker Label POP',        icon:'label'           },
   cyberlock:  { title:'Cyberlock & Cyber Key',   icon:'lock'            },
+  healthy:    { title:'Healthy Index POP',       icon:'monitor_heart'   },
   sid_bb:     { title:'SID Backbone',            icon:'hub'             },
   uplink_olt: { title:'Uplink OLT',              icon:'router'          },
   // INVENTORY
@@ -2508,8 +2646,8 @@ const PAGE_CONFIG = {
 };
 
 // Lazy load state — data hanya di-fetch saat pertama kali modul dibuka
-const loaded  = { home:false, har_spr:false, har_spp:false, keuangan:false, stok:false, penyerapan:false, wig:false, doktek:false, pm_isp:false, pm_osp:false, stiker:false, cyberlock:false };
-const loading = { home:false, har_spr:false, har_spp:false, keuangan:false, stok:false, penyerapan:false, wig:false, doktek:false, pm_isp:false, pm_osp:false, stiker:false, cyberlock:false };
+const loaded  = { home:false, har_spr:false, har_spp:false, keuangan:false, stok:false, penyerapan:false, wig:false, doktek:false, pm_isp:false, pm_osp:false, stiker:false, cyberlock:false, healthy:false };
+const loading = { home:false, har_spr:false, har_spp:false, keuangan:false, stok:false, penyerapan:false, wig:false, doktek:false, pm_isp:false, pm_osp:false, stiker:false, cyberlock:false, healthy:false };
 let currentPage = 'keuangan';
 
 function navigateTo(page) {
@@ -2550,6 +2688,7 @@ function navigateTo(page) {
   if (page === 'pm_isp'    && !loaded.pm_isp)    pmIspLoadData();
   if (page === 'stiker'    && !loaded.stiker)    stkLoadData();
   if (page === 'cyberlock' && !loaded.cyberlock) cybLoadData();
+  if (page === 'healthy'   && !loaded.healthy)   hltLoadData();
 
   currentPage = page;
 }
@@ -2641,6 +2780,22 @@ function updateTopnav(page) {
         </button>
       </div>`;
     if (typeof stkTampilDibuat === 'function') stkTampilDibuat();
+  } else if (page === 'healthy') {
+    bar2.innerHTML = `
+      <p class="text-xs md:text-sm font-bold text-[#131b2e] whitespace-nowrap">${cfg.title}</p>
+      <div class="flex items-center gap-1.5 no-print">
+        <div class="hidden md:flex items-center gap-1 px-2 py-1 bg-[#f2f3ff] rounded-lg border border-gray-200">
+          <span class="material-symbols-outlined text-[12px] text-gray-400">schedule</span>
+          <span id="hlt-dibuat" class="text-[10px] text-gray-600 font-medium whitespace-nowrap">—</span>
+        </div>
+        <button onclick="hltResetFilter()" class="flex items-center gap-1 px-2 py-1 border border-gray-200 rounded text-[10px] font-semibold text-gray-500 hover:bg-[#f2f3ff] whitespace-nowrap">
+          <span class="material-symbols-outlined text-[13px]">filter_alt_off</span><span class="hidden md:inline">Reset Filter</span>
+        </button>
+        <button onclick="hltLoadData(true)" class="p-1 text-gray-400 hover:bg-[#f2f3ff] rounded-full" title="Refresh (baca ulang sheet)">
+          <span class="material-symbols-outlined text-[16px]" id="hlt-refreshIcon">sync</span>
+        </button>
+      </div>`;
+    if (typeof hltTampilDibuat === 'function') hltTampilDibuat();
   } else if (page === 'cyberlock') {
     bar2.innerHTML = `
       <p class="text-xs md:text-sm font-bold text-[#131b2e] whitespace-nowrap">${cfg.title}</p>
@@ -2799,7 +2954,7 @@ function debounce(fn, ms) {
 
 const HOME_CACHE_KEY = 'asus_home_cache_v2';
 const HOME_CACHE_TTL = 6 * 60 * 60 * 1000; // data cache ditampilkan instan, tetap diperbarui di latar
-const HOME_KEYS = ['wig','stok','serap','keuangan','har','stiker','cyber'];
+const HOME_KEYS = ['wig','stok','serap','keuangan','har','stiker','cyber','healthy'];
 let HOME_PENDING = new Set();
 const homePending = k => HOME_PENDING.has(k);
 
@@ -2813,7 +2968,7 @@ function homeReadCache() {
 function homeWriteCache(data) {
   // Penyerapan disimpan hanya bila berupa ringkasan (mode summary, kecil)
   try {
-    const small = { wig:data.wig, stok:data.stok, keuangan:data.keuangan, har:data.har, stiker:data.stiker, cyber:data.cyber };
+    const small = { wig:data.wig, stok:data.stok, keuangan:data.keuangan, har:data.har, stiker:data.stiker, cyber:data.cyber, healthy:data.healthy };
     if(data.serap && data.serap.mode==='summary') small.serap = data.serap;
     localStorage.setItem(HOME_CACHE_KEY, JSON.stringify({ data:small, ts:Date.now() }));
   } catch(e) {}
@@ -2849,6 +3004,7 @@ async function homeLoadData(force) {
       ambil('keuangan', API_KEUANGAN),
       ambil('stiker',   API_STIKER + '?mode=summary' + nc),
       ambil('cyber',    API_CYBER + '?mode=summary' + nc),
+      ambil('healthy',  API_HEALTHY + '?mode=summary' + nc),
       ambilHar(),
     ]);
     homeWriteCache(data);
@@ -2995,6 +3151,25 @@ function homeRender(data) {
       </div>`;
   } else if(cybEl && !homePending('cyber')) {
     cybEl.innerHTML = '<p class="text-[9px] text-gray-300 text-center py-2">—</p>';
+  }
+
+  // ── ASET: Healthy Index POP summary ────────────────────
+  const hltEl = document.getElementById('home-healthy-content');
+  if(hltEl && data.healthy?.ok && data.healthy.summary?.all) {
+    const a = data.healthy.summary.all, kr = (a['Kritis']||0) + (a['Waspada']||0);
+    hltEl.innerHTML = `
+      <div class="grid grid-cols-2 gap-2">
+        <div class="bg-${kr>0?'red':'green'}-50 rounded-lg p-2">
+          <p class="text-[9px] text-${kr>0?'red':'green'}-600 font-bold">Kritis · Waspada</p>
+          <p class="text-sm font-black text-${kr>0?'red':'green'}-700">${(a['Kritis']||0)} · ${(a['Waspada']||0)} <span class="text-[9px] font-bold opacity-70">POP</span></p>
+        </div>
+        <div class="bg-white rounded-lg border border-gray-100 p-2">
+          <p class="text-[9px] text-gray-500 font-bold">POP Dinilai</p>
+          <p class="text-sm font-black text-gray-700">${(a.dinilai||0)}/${(a.total||0)} <span class="text-[9px] font-bold opacity-70">(${(a.pctDinilai||0).toLocaleString('id-ID')}%)</span></p>
+        </div>
+      </div>`;
+  } else if(hltEl && !homePending('healthy')) {
+    hltEl.innerHTML = '<p class="text-[9px] text-gray-300 text-center py-2">—</p>';
   }
 
   // ── INVENTORY: Keuangan summary (urutan sidebar: Keuangan → Stok → Penyerapan) ──
@@ -4773,6 +4948,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     {id:'doktek-search',fn:doktekApplyFilter},
     {id:'stk-search',fn:function(){stkPage=1;stkApplyFilter();}},
     {id:'cyb-search',fn:function(){cybPage=1;cybApplyFilter();}},
+    {id:'hlt-search',fn:function(){hltPage=1;hltApplyFilter();}},
     {id:'pmisp-search',fn:pmIspApplyFilter},
     {id:'har-spr-search',fn:function(){harApplyFilter('spr');}},
     {id:'har-spp-search',fn:function(){harApplyFilter('spp');}},
@@ -7579,6 +7755,328 @@ function cybExportCSV() {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + out.join('\n')], {type:'text/csv;charset=utf-8;'}));
   a.download = c.csv + '_' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+}
+
+
+// ══════════════════════════════════════════════════════════
+// MODULE: HEALTHY INDEX POP (prefix: hlt)
+// Sumber: GAS CodeHealthyIndex v1.1 -> spreadsheet PM POP RETAIL & B2B RKAL_v02, tab "healthy index".
+// Skor (healthy_score) dihitung di sheet; kategori & syarat dinilai ditetapkan di GAS:
+//   >=80 Sehat · 60–79 Waspada · <60 Kritis · tanpa backup time / tanpa utilisasi -> Data belum lengkap.
+// POP deaktif tidak dihitung (dikirim sebagai catatan). Card Anomali Data tanpa penanda aktif.
+// ══════════════════════════════════════════════════════════
+const HLT_KAT = {
+  'Sehat':              {hex:'#1D9E75', badge:'bg-green-100 text-green-700',   cls:'bg-green-50 border-green-200 text-green-800',   ic:'text-green-600',  icon:'favorite'},
+  'Waspada':            {hex:'#EF9F27', badge:'bg-orange-100 text-orange-700', cls:'bg-orange-50 border-orange-200 text-orange-800', ic:'text-orange-600', icon:'warning'},
+  'Kritis':             {hex:'#E24B4A', badge:'bg-red-100 text-red-700',       cls:'bg-red-50 border-red-200 text-red-800',         ic:'text-red-600',    icon:'heart_broken'},
+  'Data belum lengkap': {hex:'#94A3B8', badge:'bg-gray-200 text-gray-600',     cls:'bg-gray-50 border-gray-200 text-gray-700',      ic:'text-gray-500',   icon:'pending'}
+};
+const HLT_URUT = ['Sehat','Waspada','Kritis','Data belum lengkap'];
+const HLT_KOMPONEN = ['kWh','Rectifier','Baterai','Backup time','Genset'];
+const HLT_MS_LABEL = { kp:'Wilayah (KP)', kategori:'Kategori', tipe:'Tipe POP', komponen:'Data Tersedia' };
+const HLT_PAGE_SIZE = 15;
+let HLT_DATA = null, HLT_ROWS = [], HLT_FILTERED = [], HLT_KP_LIST = [];
+let hltPage = 1, hltSortKey = '', hltSortDir = 1;
+const HLTF = { kp:[], kategori:[], tipe:[], komponen:[], search:'', anomali:false };
+const hltAngka = n => (n == null ? 0 : n).toLocaleString('id-ID');
+const hltPct = (n, b) => b > 0 ? Math.round(n / b * 1000) / 10 : 0;
+const hltFmt = (v, d, suf) => v == null ? '<span class="text-gray-300">—</span>' : v.toLocaleString('id-ID', {maximumFractionDigits:d}) + (suf || '');
+
+async function hltLoadData(force) {
+  if(loading.healthy) return;
+  loading.healthy = true;
+  const icon = document.getElementById('hlt-refreshIcon');
+  if(icon) icon.classList.add('spin');
+  try {
+    const json = await apiJson(API_HEALTHY + (force ? '?nocache=1' : ''));
+    if(!json || !Array.isArray(json.rows)) throw new Error('Format data tidak dikenal');
+    HLT_DATA = json; HLT_ROWS = json.rows;
+    hltBangunMenu(); hltBangunHead(); hltTampilSumber(); hltTampilDibuat();
+    loaded.healthy = true;
+    hltApplyFilter();
+  } catch(err) {
+    console.error('Healthy load error:', err);
+    const msg = '<span class="text-red-500">Gagal memuat data: ' + esc(err.message) + '</span>';
+    document.getElementById('hlt-resume').innerHTML = '<p class="col-span-full text-xs text-center py-4">' + msg + '</p>';
+    document.getElementById('hlt-tblBody').innerHTML = '<tr><td colspan="14" class="p-8 text-center text-xs">' + msg + '</td></tr>';
+    document.getElementById('hlt-tlBody').innerHTML = '<tr><td colspan="6" class="p-6 text-center text-xs">' + msg + '</td></tr>';
+  } finally {
+    loading.healthy = false;
+    if(icon) icon.classList.remove('spin');
+  }
+}
+
+function hltTampilDibuat() {
+  const el = document.getElementById('hlt-dibuat');
+  if(!el || !HLT_DATA || !HLT_DATA.dibuat) return;
+  const d = new Date(HLT_DATA.dibuat);
+  el.textContent = isNaN(d) ? String(HLT_DATA.dibuat) : 'Data per ' + d.toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function hltTampilSumber() {
+  const j = HLT_DATA || {}, s = j.sumber || {}, dk = j.deaktif || [];
+  const el = document.getElementById('hlt-sumber');
+  if(el) el.textContent = 'Sumber: tab healthy index · ' + hltAngka(s.barisAktif) + ' POP aktif · skor dari sheet, kategori: ≥80% Sehat · 60–79% Waspada · <60% Kritis' + (j.versi ? ' · ' + j.versi : '');
+  const ct = document.getElementById('hlt-catatan');
+  if(!ct) return;
+  const bag = [];
+  if(dk.length) bag.push('<span title="' + esc(dk.map(d => d.popId + ' — ' + d.popName + ' (' + d.kp + ')').join('\n')) + '" class="underline decoration-dotted cursor-help">' + dk.length + ' POP deaktif</span> tidak dihitung');
+  bag.push('Syarat dinilai: backup time + minimal satu utilisasi (kWh/rectifier)');
+  if((j.summary?.komponen?.['Baterai'] || 0) === 0) bag.push('Baterai belum diuji — backup time dihitung dari kapasitas nominal, cenderung lebih tinggi dari kondisi nyata');
+  ct.innerHTML = bag.join(' · ');
+}
+
+function hltBangunMenu() {
+  const uniq = f => [...new Set(HLT_ROWS.map(r => r[f] || '—'))].sort((a, b) => String(a).localeCompare(String(b), 'id'));
+  const isi = { kp:uniq('kp'), kategori:HLT_URUT.filter(k => HLT_ROWS.some(r => r.kategori === k)), tipe:uniq('popType'), komponen:HLT_KOMPONEN };
+  Object.keys(isi).forEach(k => {
+    const menu = document.getElementById('ms-hlt-' + k + '-menu');
+    if(menu) menu.innerHTML = isi[k].map(v => '<label class="ms-item"><input type="checkbox" value="' + esc(v) + '"' + (HLTF[k].includes(v) ? ' checked' : '')
+      + ' onchange="hltMsChange(\'' + k + '\')">' + esc(v) + '</label>').join('');
+  });
+}
+function hltToggleMs(key) {
+  const menu = document.getElementById('ms-hlt-' + key + '-menu');
+  if(!menu) return;
+  const tertutup = menu.classList.contains('hidden');
+  document.querySelectorAll('.ms-menu').forEach(m => m.classList.add('hidden'));
+  if(tertutup) menu.classList.remove('hidden');
+}
+function hltSyncMs(key) {
+  const menu = document.getElementById('ms-hlt-' + key + '-menu');
+  if(menu) menu.querySelectorAll('input[type=checkbox]').forEach(cb => { cb.checked = HLTF[key].includes(cb.value); });
+  const l = document.getElementById('ms-hlt-' + key + '-label');
+  if(l) l.textContent = HLTF[key].length ? HLT_MS_LABEL[key] + ' (' + HLTF[key].length + ')' : HLT_MS_LABEL[key];
+  const w = document.getElementById('ms-hlt-' + key);
+  if(w) w.classList.toggle('ms-active', HLTF[key].length > 0);
+}
+function hltMsChange(key) {
+  const menu = document.getElementById('ms-hlt-' + key + '-menu');
+  if(!menu) return;
+  HLTF[key] = [...menu.querySelectorAll('input:checked')].map(el => el.value);
+  hltSyncMs(key); hltPage = 1; hltApplyFilter();
+}
+// Klik card / bar / daftar KP -> filter tunggal (klik lagi = lepas)
+function hltSetFilter(key, val) {
+  HLTF[key] = (!val || (HLTF[key].length === 1 && HLTF[key][0] === val)) ? [] : [val];
+  hltSyncMs(key); hltPage = 1; hltApplyFilter();
+}
+function hltSetAnomali() { HLTF.anomali = !HLTF.anomali; hltPage = 1; hltApplyFilter(); }
+function hltResetFilter() {
+  Object.keys(HLT_MS_LABEL).forEach(k => { HLTF[k] = []; hltSyncMs(k); });
+  HLTF.search = ''; HLTF.anomali = false;
+  const si = document.getElementById('hlt-search'); if(si) si.value = '';
+  hltPage = 1;
+  if(loaded.healthy) hltApplyFilter();
+}
+
+function hltHitung(rows) {
+  const a = {total:rows.length, n:{}, anomali:0, byKP:{}, komp:{}, jumlahSkor:0, dinilai:0};
+  HLT_URUT.forEach(k => a.n[k] = 0);
+  HLT_KOMPONEN.forEach(k => a.komp[k] = 0);
+  rows.forEach(r => {
+    a.n[r.kategori]++;
+    if(r.anomali && r.anomali.length) a.anomali++;
+    if(r.kategori !== 'Data belum lengkap') { a.dinilai++; a.jumlahSkor += r.skor || 0; }
+    (r.komponen || []).forEach(k => { if(k in a.komp) a.komp[k]++; });
+    const o = (a.byKP[r.kp || '—'] = a.byKP[r.kp || '—'] || {total:0, n:{}, dinilai:0});
+    o.total++; o.n[r.kategori] = (o.n[r.kategori] || 0) + 1;
+    if(r.kategori !== 'Data belum lengkap') o.dinilai++;
+  });
+  a.rata = a.dinilai ? Math.round(a.jumlahSkor / a.dinilai * 10) / 10 : null;
+  return a;
+}
+
+function hltApplyFilter() {
+  if(!loaded.healthy) return;
+  HLTF.search = (document.getElementById('hlt-search')?.value || '').trim().toLowerCase();
+  const chk = (arr, v) => !arr.length || arr.includes(v || '—');
+  HLT_FILTERED = HLT_ROWS.filter(r => {
+    if(!chk(HLTF.kp, r.kp)) return false;
+    if(!chk(HLTF.kategori, r.kategori)) return false;
+    if(!chk(HLTF.tipe, r.popType)) return false;
+    if(HLTF.komponen.length && !HLTF.komponen.every(k => (r.komponen || []).includes(k))) return false;
+    if(HLTF.anomali && !(r.anomali && r.anomali.length)) return false;
+    if(HLTF.search) {
+      const t = [r.popId, r.popName, r.kp, r.kab].map(v => String(v || '')).join('|').toLowerCase();
+      if(!t.includes(HLTF.search)) return false;
+    }
+    return true;
+  });
+  hltApplySort();
+  const a = hltHitung(HLT_FILTERED);
+  hltRenderResume(a); hltRenderChart(a); hltRenderKomponen(a); hltRenderTL(); hltRenderTable(); hltUpdateLabel();
+}
+
+function hltRenderResume(a) {
+  const aktifK = HLTF.kategori.length === 1 ? HLTF.kategori[0] : '';
+  const cap = {
+    'Sehat': hltPct(a.n['Sehat'], a.dinilai).toLocaleString('id-ID') + '% dari ' + hltAngka(a.dinilai) + ' POP dinilai',
+    'Waspada': 'Skor 60–79%',
+    'Kritis': 'Skor <60%',
+    'Data belum lengkap': hltPct(a.n['Data belum lengkap'], a.total).toLocaleString('id-ID') + '% dari POP aktif · belum memenuhi syarat dinilai'
+  };
+  let h = kartuResume({icon:'cell_tower', label:'Total POP Aktif', val:hltAngka(a.total),
+    caption:'Dinilai ' + hltAngka(a.dinilai) + ' (' + hltPct(a.dinilai, a.total).toLocaleString('id-ID') + '%)' + (a.rata != null ? ' · rata-rata skor ' + a.rata.toLocaleString('id-ID') + '%' : ''),
+    onclick: HLTF.kategori.length ? "hltSetFilter('kategori','')" : '', title:'Klik untuk lepas filter kategori'});
+  HLT_URUT.forEach(k => {
+    const c = HLT_KAT[k];
+    h += kartuResume({icon:c.icon, label:k, val:hltAngka(a.n[k]), caption:cap[k], cls:c.cls, iconCls:'bg-white/80 ' + c.ic,
+      onclick:"hltSetFilter('kategori','" + k + "')", aktif:aktifK === k, title:'Klik untuk filter ' + k});
+  });
+  h += kartuResume({icon:'rule', label:'Anomali Data', val:hltAngka(a.anomali), caption:'Utilisasi >100%, baterai 0 Ah, KP kosong',
+    cls:'bg-purple-50 border-purple-200 text-purple-800', iconCls:'bg-white/80 text-purple-600', onclick:'hltSetAnomali()',
+    title:'Klik untuk menampilkan / melepas baris dengan anomali data'});
+  document.getElementById('hlt-resume').innerHTML = h;
+}
+
+function hltRenderChart(a) {
+  const ent = Object.entries(a.byKP).sort((x, y) => y[1].total - x[1].total);
+  const labels = ent.map(e => e[0]);
+  rebuildChart('hlt-kpChart', {
+    type:'bar',
+    data:{labels, datasets: HLT_URUT.map(k => ({label:k, data:ent.map(e => e[1].n[k] || 0), backgroundColor:HLT_KAT[k].hex, borderRadius:3, stack:'s'}))},
+    options:{responsive:true, maintainAspectRatio:false, indexAxis:'y',
+      plugins:{legend:{position:'bottom', labels:{font:{size:9}, boxWidth:8, padding:8}},
+        tooltip:{callbacks:{footer:items => { const o = a.byKP[labels[items[0].dataIndex]]; return 'Dinilai ' + o.dinilai + ' dari ' + o.total + ' POP'; }}}},
+      scales:{x:{stacked:true, beginAtZero:true, ticks:{font:{size:9}, precision:0}}, y:{stacked:true, grid:{display:false}, ticks:{font:{size:9}}}},
+      onClick(evt, els){ if(els.length) hltSetFilter('kp', labels[els[0].index]); }
+    }
+  });
+}
+
+// Kelengkapan data per komponen: berapa POP yang datanya sudah ada (bobot komponen dari rumus sheet)
+function hltRenderKomponen(a) {
+  const bobot = {'kWh':'0,2', 'Rectifier':'0,2', 'Baterai':'0,2', 'Backup time':'0,4', 'Genset':'0,2'};
+  document.getElementById('hlt-kompList').innerHTML = HLT_KOMPONEN.map(k => {
+    const n = a.komp[k] || 0, p = hltPct(n, a.total);
+    const warna = p >= 80 ? '#1D9E75' : p >= 40 ? '#EF9F27' : '#E24B4A';
+    const aktif = HLTF.komponen.length === 1 && HLTF.komponen[0] === k;
+    return '<div class="cursor-pointer rounded-lg px-2 py-1.5 hover:bg-[#f2f3ff]' + (aktif ? ' ring-2 ring-[#00288e] ring-offset-1' : '') + '" onclick="hltSetFilter(\'komponen\',\'' + k + '\')">'
+      + '<div class="flex justify-between items-center mb-1"><span class="text-[10px] font-semibold text-[#131b2e]">' + k + ' <span class="font-normal text-gray-400">· bobot ' + bobot[k] + '</span></span>'
+      + '<span class="text-[10px] text-gray-500"><b style="color:' + warna + '">' + p.toLocaleString('id-ID') + '%</b> · ' + n + '/' + a.total + '</span></div>'
+      + '<div class="h-1.5 bg-gray-100 rounded-full overflow-hidden"><div class="h-full rounded-full" style="width:' + Math.min(100, p) + '%;background:' + warna + '"></div></div></div>';
+  }).join('');
+}
+
+// Penyebab skor turun (dibaca dari komponen yang tidak penuh)
+function hltPenyebab(r) {
+  const p = [];
+  if(r.backupJam != null && r.skorBackup != null && r.skorBackup < 100) p.push('Backup ' + r.backupJam.toLocaleString('id-ID') + ' jam (<8 jam)');
+  if(r.utilKwh != null && r.utilKwh > 60) p.push('Utilisasi kWh ' + r.utilKwh.toLocaleString('id-ID') + '%');
+  if(r.utilRect != null && r.utilRect > 60) p.push('Utilisasi rectifier ' + r.utilRect.toLocaleString('id-ID') + '%');
+  return p.join(' · ') || '—';
+}
+
+function hltRenderTL() {
+  const daftar = HLT_FILTERED.filter(r => r.kategori === 'Kritis' || r.kategori === 'Waspada')
+    .sort((x, y) => (x.skor || 0) - (y.skor || 0));
+  document.getElementById('hlt-tlCount').textContent = '(' + daftar.length + ')';
+  const tb = document.getElementById('hlt-tlBody');
+  if(!daftar.length) { tb.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-gray-400 text-xs">Tidak ada POP Kritis / Waspada pada filter ini</td></tr>'; return; }
+  tb.innerHTML = daftar.map(r => '<tr class="hover:bg-[#f2f3ff] border-b border-gray-50">'
+    + '<td class="p-2.5 text-[10px] text-gray-400">' + r.baris + '</td>'
+    + '<td class="p-2.5 text-xs font-mono whitespace-nowrap">' + esc(r.popId) + '</td>'
+    + '<td class="p-2.5 text-xs max-w-[280px] overflow-hidden text-ellipsis whitespace-nowrap" title="' + esc(r.popName) + '">' + esc(r.popName) + '</td>'
+    + '<td class="p-2.5 text-xs whitespace-nowrap">' + esc(r.kp) + '</td>'
+    + '<td class="p-2.5 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold ' + HLT_KAT[r.kategori].badge + '">' + r.kategori + ' · ' + hltFmt(r.skor, 1, '%') + '</span></td>'
+    + '<td class="p-2.5 text-xs">' + esc(hltPenyebab(r)) + (r.anomali.length ? ' <span class="text-[10px] text-purple-700">· ' + esc(r.anomali.join(' · ')) + '</span>' : '') + '</td></tr>').join('');
+}
+
+const HLT_COLS = [
+  {k:'baris', l:'Baris', num:true},
+  {k:'popId', l:'POP ID'}, {k:'popName', l:'Nama POP'}, {k:'kp', l:'KP'}, {k:'popType', l:'Tipe'},
+  {k:'utilKwh', l:'Util. kWh', num:true, c:' text-right'}, {k:'utilRect', l:'Util. Rect', num:true, c:' text-right'},
+  {k:'backupJam', l:'Backup (jam)', num:true, c:' text-right'}, {k:'gensetKva', l:'Genset (kVA)', num:true, c:' text-right'},
+  {k:'skor', l:'Skor', num:true, c:' text-right'}, {k:'kategori', l:'Kategori', c:' text-center'},
+  {k:'nKomp', l:'Data', num:true, c:' text-center'}, {k:'anomali', l:'Anomali / Catatan', nosort:true}
+];
+function hltBangunHead() {
+  const TH = 'p-3 text-[9px] font-bold text-gray-400 border-b border-gray-100 whitespace-nowrap';
+  document.getElementById('hlt-head').innerHTML = '<th class="' + TH + '">#</th>' + HLT_COLS.map(c => c.nosort ? '<th class="' + TH + '">' + c.l + '</th>'
+    : '<th class="' + TH + (c.c || '') + ' cursor-pointer select-none hover:text-[#00288e]" onclick="hltSortBy(\'' + c.k + '\')">' + c.l
+      + ' <span class="' + (c.k === hltSortKey ? 'text-[#00288e]' : 'text-gray-300') + '">' + (c.k === hltSortKey ? (hltSortDir === 1 ? '▲' : '▼') : '↕') + '</span></th>').join('');
+}
+function hltApplySort() {
+  if(!hltSortKey) return;
+  const col = HLT_COLS.find(c => c.k === hltSortKey), k = hltSortKey, d = hltSortDir;
+  const val = r => k === 'nKomp' ? (r.komponen || []).length : r[k];
+  HLT_FILTERED.sort((a, b) => {
+    const x = val(a), y = val(b);
+    if(col.num) { if(x == null || y == null) return (x == null) - (y == null); return d * (x - y); }
+    if(k === 'kategori') return d * (HLT_URUT.indexOf(x) - HLT_URUT.indexOf(y));
+    return d * String(x || '').localeCompare(String(y || ''), 'id', {numeric:true, sensitivity:'base'});
+  });
+}
+function hltSortBy(key) {
+  if(hltSortKey === key) hltSortDir = -hltSortDir; else { hltSortKey = key; hltSortDir = 1; }
+  hltApplySort(); hltBangunHead(); hltPage = 1; hltRenderTable();
+}
+
+function hltRenderTable() {
+  const tb = document.getElementById('hlt-tblBody'), n = HLT_FILTERED.length;
+  const ri = document.getElementById('hlt-rangeInfo'), ti = document.getElementById('hlt-totalInfo');
+  if(!n) {
+    tb.innerHTML = '<tr><td colspan="14" class="p-8 text-center text-gray-400 text-xs">Tidak ada data</td></tr>';
+    buildPagination('hlt-pgBtns', 1, 0, HLT_PAGE_SIZE, 'hltGoPage');
+    if(ri) ri.textContent = '0'; if(ti) ti.textContent = '0';
+    return;
+  }
+  const start = (hltPage - 1) * HLT_PAGE_SIZE, TD = 'p-3 text-xs whitespace-nowrap';
+  const merah = (v, batas) => v != null && v > batas ? ' text-red-600 font-bold' : '';
+  tb.innerHTML = HLT_FILTERED.slice(start, start + HLT_PAGE_SIZE).map((r, i) => {
+    const c = HLT_KAT[r.kategori] || HLT_KAT['Data belum lengkap'];
+    const ket = r.anomali.length
+      ? '<span class="px-1 mr-1 rounded text-[8px] font-bold bg-purple-100 text-purple-700">' + r.anomali.length + '</span><span class="text-[10px] text-purple-700" title="' + esc(r.anomali.join(' · ')) + '">' + esc(r.anomali[0]) + (r.anomali.length > 1 ? ' …' : '') + '</span>'
+      : r.catatan ? '<span class="text-[10px] text-gray-500" title="' + esc(r.catatan) + '">' + esc(r.catatan) + '</span>' : '<span class="text-gray-300">—</span>';
+    return '<tr class="hover:bg-[#f2f3ff] transition-colors border-b border-gray-50"><td class="p-3 text-[9px] text-gray-300">' + (start + i + 1) + '</td>'
+      + '<td class="p-3 text-[10px] text-gray-400">' + r.baris + '</td>'
+      + '<td class="' + TD + ' font-mono">' + esc(r.popId) + '</td>'
+      + '<td class="p-3 text-xs max-w-[260px] overflow-hidden text-ellipsis whitespace-nowrap" title="' + esc(r.popName) + '">' + esc(r.popName) + '</td>'
+      + '<td class="' + TD + '">' + esc(r.kp) + '</td>'
+      + '<td class="' + TD + '">' + esc(r.popType) + '</td>'
+      + '<td class="' + TD + ' text-right' + merah(r.utilKwh, 60) + '">' + hltFmt(r.utilKwh, 1, '%') + '</td>'
+      + '<td class="' + TD + ' text-right' + merah(r.utilRect, 60) + '">' + hltFmt(r.utilRect, 1, '%') + '</td>'
+      + '<td class="' + TD + ' text-right' + (r.backupJam != null && r.backupJam < 8 ? ' text-red-600 font-bold' : '') + '" title="' + (r.ahBatt != null ? 'Kapasitas baterai ' + r.ahBatt + ' Ah' : 'Kapasitas baterai kosong') + '">' + hltFmt(r.backupJam, 1) + '</td>'
+      + '<td class="' + TD + ' text-right">' + hltFmt(r.gensetKva, 1) + '</td>'
+      + (r.kategori === 'Data belum lengkap' && r.skor != null
+          ? '<td class="' + TD + ' text-right text-gray-300" title="Skor dari sheet, tidak dinilai karena data belum lengkap">' + hltFmt(r.skor, 1, '%') + '*</td>'
+          : '<td class="' + TD + ' text-right font-bold">' + hltFmt(r.skor, 1, '%') + '</td>')
+      + '<td class="p-3 text-center"><span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold whitespace-nowrap ' + c.badge + '">' + esc(r.kategori) + '</span></td>'
+      + '<td class="p-3 text-[10px] text-center text-gray-500" title="' + esc((r.komponen || []).join(', ') || 'Belum ada data') + '">' + (r.komponen || []).length + '/5</td>'
+      + '<td class="p-3 max-w-[240px] overflow-hidden text-ellipsis whitespace-nowrap">' + ket + '</td></tr>';
+  }).join('');
+  const {s, e} = buildPagination('hlt-pgBtns', hltPage, n, HLT_PAGE_SIZE, 'hltGoPage');
+  if(ri) ri.textContent = s + '–' + e; if(ti) ti.textContent = n.toLocaleString('id-ID');
+}
+function hltGoPage(p) {
+  hltPage = Math.max(1, Math.min(p, Math.ceil(HLT_FILTERED.length / HLT_PAGE_SIZE) || 1));
+  hltRenderTable();
+}
+
+function hltUpdateLabel() {
+  const parts = [];
+  Object.keys(HLT_MS_LABEL).forEach(k => { if(HLTF[k].length) parts.push(HLT_MS_LABEL[k] + ': ' + (HLTF[k].length <= 2 ? HLTF[k].join(', ') : HLTF[k].length + ' dipilih')); });
+  if(HLTF.anomali) parts.push('Anomali data');
+  if(HLTF.search) parts.push('"' + HLTF.search + '"');
+  const el = document.getElementById('hlt-filterLabel');
+  if(el) el.textContent = parts.length ? 'Filter: ' + parts.join(' · ') : 'Menampilkan semua POP aktif';
+}
+
+function hltExportCSV() {
+  const cols = [['baris','Baris Sheet'],['popId','POP ID'],['popName','Nama POP'],['kp','KP'],['kab','Kabupaten/Kota'],['popType','Tipe POP'],
+    ['dayaKwh','Daya kWh (VA)'],['bebanKwh','Beban kWh (A)'],['utilKwh','Utilisasi kWh (%)'],['kapRect','Kapasitas Rect (A)'],['bebanRect','Beban Rect (A)'],['utilRect','Utilisasi Rect (%)'],
+    ['ahBatt','Kapasitas Baterai (Ah)'],['battUji','Uji Baterai'],['backupJam','Backup (jam)'],['skorBackup','Skor Backup (%)'],['gensetKva','Genset (kVA)'],
+    ['skor','Healthy Score (%)'],['kategori','Kategori'],['_komp','Data Tersedia'],['_anomali','Anomali'],['catatan','Catatan']];
+  const out = [cols.map(c => c[1]).join(',')];
+  HLT_FILTERED.forEach(r => out.push(cols.map(([k]) => {
+    const v = k === '_komp' ? (r.komponen || []).join(' | ') : k === '_anomali' ? (r.anomali || []).join(' | ') : r[k];
+    return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  }).join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + out.join('\n')], {type:'text/csv;charset=utf-8;'}));
+  a.download = 'healthy_index_pop_' + new Date().toISOString().slice(0, 10) + '.csv';
   a.click();
 }
 
