@@ -21,8 +21,8 @@
 @keyframes spin{to{transform:rotate(360deg)}}
 .spin{animation:spin .7s linear infinite}
 .cf{cursor:pointer;transition:all .15s}
-.cf:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.08)}
-.cf.on{outline:2.5px solid #00288e;outline-offset:2px}
+.cf:hover{transform:translateY(-1px)}
+.cf:not(.ring-2):hover{box-shadow:0 3px 10px rgba(0,0,0,.08)}  /* jangan timpa cincin kartu terpilih */
 
 /* ── APP SHELL LAYOUT ─────────────────────────────────── */
 /* Body tidak scroll — hanya #content yang scroll */
@@ -112,8 +112,8 @@ html,body   { height:100%; overflow:hidden; }
 <body class="bg-[#f0f2f7] text-[#131b2e] font-sans min-h-screen flex flex-col">
 <!-- Banner koneksi: muncul bila data diambil dari simpanan browser karena server tidak terjangkau -->
 <div id="net-banner" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[9999] max-w-[92vw] bg-amber-50 border border-amber-300 text-amber-900 rounded-xl shadow-lg px-4 py-2.5 text-[11px] flex items-start gap-3">
-  <span class="material-symbols-outlined text-[18px] text-amber-600">wifi_off</span>
-  <div class="flex-1"><p class="font-bold">Koneksi ke server data gagal</p><p id="net-banner-text" class="mt-0.5"></p></div>
+  <span id="net-banner-icon" class="material-symbols-outlined text-[18px] text-amber-600">wifi_off</span>
+  <div class="flex-1"><p id="net-banner-title" class="font-bold">Koneksi ke server data gagal</p><p id="net-banner-text" class="mt-0.5"></p></div>
   <button onclick="location.reload()" class="px-2 py-1 rounded-lg bg-amber-600 text-white font-bold whitespace-nowrap">Coba lagi</button>
   <button onclick="document.getElementById('net-banner').classList.add('hidden')" class="px-1 text-amber-700" title="Tutup">&times;</button>
 </div>
@@ -1688,16 +1688,15 @@ html,body   { height:100%; overflow:hidden; }
               <p class="text-[10px] text-gray-400" id="k-trendLabel">Semua data</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 text-[10px] no-print">
-              <span class="text-gray-400">Dari:</span>
-              <select id="k-trendBulanAwal" class="border border-gray-200 rounded px-1.5 py-1 text-[10px]" onchange="kRenderTrendChart()"><option value="">Bulan</option></select>
-              <select id="k-trendTahunAwal" class="border border-gray-200 rounded px-1.5 py-1 text-[10px]" onchange="kRenderTrendChart()"><option value="">Tahun</option></select>
-              <span class="text-gray-400">s/d:</span>
-              <select id="k-trendBulanAkhir" class="border border-gray-200 rounded px-1.5 py-1 text-[10px]" onchange="kRenderTrendChart()"><option value="">Bulan</option></select>
-              <select id="k-trendTahunAkhir" class="border border-gray-200 rounded px-1.5 py-1 text-[10px]" onchange="kRenderTrendChart()"><option value="">Tahun</option></select>
-              <button onclick="kResetTrend()" class="px-1.5 py-1 border border-gray-200 rounded text-[10px] hover:bg-gray-50">Reset</button>
+              <label class="text-gray-400" for="k-trendDari">Periode</label>
+              <select id="k-trendDari" class="border border-gray-200 rounded-lg bg-white pl-2 pr-6 py-1 text-[10px] font-semibold text-[#131b2e] min-w-[84px]" onchange="kRenderTrendChart()"><option value="">Awal</option></select>
+              <span class="text-gray-400">–</span>
+              <select id="k-trendSampai" class="border border-gray-200 rounded-lg bg-white pl-2 pr-6 py-1 text-[10px] font-semibold text-[#131b2e] min-w-[84px]" onchange="kRenderTrendChart()"><option value="">Akhir</option></select>
+              <button id="k-trendReset" onclick="kResetTrend()" class="hidden px-2 py-1 rounded-lg text-[10px] font-bold text-[#00288e] hover:bg-[#eaedff]" title="Tampilkan semua bulan">Semua</button>
             </div>
           </div>
           <div class="h-[220px]"><canvas id="k-trendChart"></canvas></div>
+          <p id="k-trendNote" class="hidden mt-2 text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1"></p>
         </div>
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
           <div class="-mx-4 -mt-4 mb-3 px-4 py-3 border-b border-gray-100">
@@ -2570,9 +2569,17 @@ function apiBanner(){
   if(!el||!tx)return;
   const daftar=Object.values(API_STALE);
   if(!daftar.length){el.classList.add('hidden');return;}
+  // Server menjawab tapi isinya error (mis. nama tab berubah) -> bukan masalah jaringan
+  const errServer=daftar.filter(function(d){return d.errServer;});
+  const ttl=document.getElementById('net-banner-title'), ic=document.getElementById('net-banner-icon');
+  if(ttl)ttl.textContent=errServer.length?'Server data mengembalikan error':'Koneksi ke server data gagal';
+  if(ic)ic.textContent=errServer.length?'report':'wifi_off';
   tx.innerHTML='Menampilkan data tersimpan: '+daftar.map(function(d){
-    return '<b>'+d.nama+'</b>'+(d.ts?' per '+new Date(d.ts).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'');
-  }).join(', ')+'. Angka bisa belum terbaru. Bila berlanjut, cek jaringan (akses ke script.googleusercontent.com).';
+    return '<b>'+esc(d.nama)+'</b>'+(d.ts?' per '+new Date(d.ts).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'');
+  }).join(', ')+'. Angka bisa belum terbaru. '
+  +(errServer.length
+    ?'Pesan server: '+errServer.map(function(d){return '<i>'+esc(d.errServer)+'</i>';}).join('; ')+' Perbaiki di sumber data / Apps Script, bukan di jaringan.'
+    :'Bila berlanjut, cek jaringan (akses ke script.googleusercontent.com).');
   el.classList.remove('hidden');
 }
 function apiTunggu(ms){return new Promise(function(r){setTimeout(r,ms);});}
@@ -2582,7 +2589,7 @@ async function apiSekali(url, ms){
   try{
     const res = await fetch(url, ac ? {signal:ac.signal} : undefined);
     const json = await res.json();
-    if(json && json.ok===false) throw new Error(json.error||'Server mengembalikan error');
+    if(json && json.ok===false){ const e=new Error(json.error||'Server mengembalikan error'); e.dariServer=true; throw e; }
     return json;
   } finally { clearTimeout(t); }
 }
@@ -2606,16 +2613,17 @@ async function apiJson(url, opt){
       if(simpan){
         const c = await idbGet(kunci);
         if(c && c.json){
-          API_STALE[kunci] = {nama:apiNamaDari(url), ts:c.ts};
+          API_STALE[kunci] = {nama:apiNamaDari(url), ts:c.ts, errServer:(e&&e.dariServer)?e.message:''};
           apiBanner();
           const out = Object.assign({}, c.json, {_stale:true, _staleTs:c.ts});
           return out;
         }
       }
+      if(e && e.dariServer) break;
       if(i<coba-1) await apiTunggu(1500*(i+1));
     }
   }
-  API_STALE[kunci] = {nama:apiNamaDari(url)+' — belum ada data tersimpan', ts:0};
+  API_STALE[kunci] = {nama:apiNamaDari(url)+' — belum ada data tersimpan', ts:0, errServer:(errAkhir&&errAkhir.dariServer)?errAkhir.message:''};
   apiBanner();
   throw new Error((errAkhir&&errAkhir.name==='AbortError')?'Server tidak merespons (batas waktu habis)':
     ((errAkhir&&errAkhir.message)||'Gagal memuat data') + ' — koneksi ke server data gagal');
@@ -2887,7 +2895,7 @@ function kartuResume(o) {
     + (o.onclick ? ' onclick="' + o.onclick + '"' : '') + (o.title ? ' title="' + o.title + '"' : '') + '>'
     + '<div class="flex items-center gap-1.5 mb-2"><span class="material-symbols-outlined text-[16px] p-1 rounded-lg ' + (o.iconCls || 'bg-blue-50 text-blue-600') + '">' + o.icon + '</span>'
     + '<p class="text-[9px] font-bold uppercase opacity-70 leading-tight">' + o.label + '</p>'
-    + (o.aktif ? '<span class="ml-auto text-[8px] font-bold text-[#00288e] bg-blue-50 px-1 rounded">aktif</span>' : '') + '</div>'
+    + '</div>'
     + '<p class="text-lg font-black mb-0.5 leading-tight">' + o.val + '</p>'
     + (o.caption ? '<p class="text-[9px] opacity-60">' + o.caption + '</p>' : '') + '</div>';
 }
@@ -3338,10 +3346,21 @@ function kBuildFilters(mitras, months, statuses) {
 }
 
 function kBuildTrendOptions() {
-  const bOpts=NAMA_BULAN.map((n,i)=>`<option value="${String(i+1).padStart(2,'0')}">${n}</option>`).join('');
-  const yOpts=K_YEARS.map(y=>`<option value="${y}">${y}</option>`).join('');
-  ['k-trendBulanAwal','k-trendBulanAkhir'].forEach(id=>{ document.getElementById(id).innerHTML='<option value="">Bulan</option>'+bOpts; });
-  ['k-trendTahunAwal','k-trendTahunAkhir'].forEach(id=>{ document.getElementById(id).innerHTML='<option value="">Tahun</option>'+yOpts; });
+  // Pilihan periode = rentang bulan Tgl AWB yang ada di data (bukan daftar bulan x tahun terpisah)
+  const keys=kTrendRentang(K_ROWS);
+  const opt=keys.map(k=>`<option value="${k}">${monthLabel(k)}</option>`).join('');
+  const d=document.getElementById('k-trendDari'), t=document.getElementById('k-trendSampai');
+  if(d)d.innerHTML='<option value="">Awal</option>'+opt;
+  if(t)t.innerHTML='<option value="">Akhir</option>'+opt;
+}
+// Semua bulan dari bulan Tgl AWB terawal s/d terakhir (bulan tanpa transaksi tetap ada)
+function kTrendRentang(rows){
+  let min=null,max=null;
+  rows.forEach(r=>{const k=monthKey(r['Tgl AWB']);if(!k)return;if(!min||k<min)min=k;if(!max||k>max)max=k;});
+  const out=[];if(!min)return out;
+  let y=+min.slice(0,4),m=+min.slice(5,7);
+  while(true){const k=y+'-'+String(m).padStart(2,'0');out.push(k);if(k>=max||out.length>240)break;m++;if(m>12){m=1;y++;}}
+  return out;
 }
 
 // kSetChip — sync status ke statusArr dan update ms-dropdown
@@ -3487,7 +3506,7 @@ function kRenderResume(nom) {
   document.getElementById('k-kpiFinansial').innerHTML=[
     {icon:'receipt_long',label:'Total Transaksi',val:K_FILTERED.length.toLocaleString('id-ID'),caption:'Pengiriman sesuai filter'},
     {icon:'payments',label:'Total Nominal',val:fmtRp(nom),caption:'Sesuai filter',cls:'bg-blue-50 border-blue-200 text-blue-800',iconCls:'bg-blue-100 text-blue-600'}
-  ].map(c=>kartuResume(Object.assign(c,{onclick:"kOnCardClick('reset','all')",aktif:has,title:'Klik untuk menampilkan semua data'}))).join('');
+  ].map(c=>kartuResume(Object.assign(c,{onclick:"kOnCardClick('reset','all')",title:'Klik untuk menampilkan semua data'}))).join('');
 }
 
 function kRenderAging() {
@@ -3516,30 +3535,34 @@ function kRenderStatusCards() {
 }
 
 function kRenderTrendChart() {
-  const bA=document.getElementById('k-trendBulanAwal')?.value;
-  const tA=document.getElementById('k-trendTahunAwal')?.value;
-  const bK=document.getElementById('k-trendBulanAkhir')?.value;
-  const tK=document.getElementById('k-trendTahunAkhir')?.value;
-  const byM={};
-  K_FILTERED.forEach(r=>{ const k=monthKey(r['Tgl AWB']); if(k)byM[k]=(byM[k]||0)+(parseFloat(r['Nominal (Rp)'])||0); });
-  let keys=Object.keys(byM).sort();
-  const kA=(tA&&bA)?`${tA}-${bA}`:null, kK=(tK&&bK)?`${tK}-${bK}`:null;
+  let kA=document.getElementById('k-trendDari')?.value||'', kK=document.getElementById('k-trendSampai')?.value||'';
+  if(kA&&kK&&kA>kK){const x=kA;kA=kK;kK=x;}   // urutan terbalik -> ditukar
+  const byM={},byMCount={};let tanpaAwb=0,nomTanpa=0;
+  K_FILTERED.forEach(r=>{
+    const k=monthKey(r['Tgl AWB']), n=parseFloat(r['Nominal (Rp)'])||0;
+    if(!k){tanpaAwb++;nomTanpa+=n;return;}
+    byM[k]=(byM[k]||0)+n; byMCount[k]=(byMCount[k]||0)+1;
+  });
+  let keys=kTrendRentang(K_FILTERED);
   if(kA)keys=keys.filter(k=>k>=kA);
   if(kK)keys=keys.filter(k=>k<=kK);
   const lbl=document.getElementById('k-trendLabel');
-  if(lbl)lbl.textContent=kA||kK?`${kA?monthLabel(kA):'Awal'} s/d ${kK?monthLabel(kK):'Akhir'}`:'Semua data';
-  // Hitung juga count per bulan
-  const byMCount={};
-  K_FILTERED.forEach(r=>{const k=monthKey(r['Tgl AWB']);if(k)byMCount[k]=(byMCount[k]||0)+1;});
+  if(lbl)lbl.textContent=(kA||kK?`${kA?monthLabel(kA):'Awal'} – ${kK?monthLabel(kK):'Akhir'}`:'Semua bulan')+' · berdasarkan Tgl AWB';
+  document.getElementById('k-trendReset')?.classList.toggle('hidden',!(kA||kK));
+  const note=document.getElementById('k-trendNote');
+  if(note){
+    note.classList.toggle('hidden',!tanpaAwb);
+    note.textContent=tanpaAwb?`${tanpaAwb.toLocaleString('id-ID')} dari ${K_FILTERED.length.toLocaleString('id-ID')} transaksi (${fmtRp(nomTanpa)}) belum punya Tgl AWB, jadi tidak tampil di grafik ini.`:'';
+  }
   rebuildChart('k-trendChart',{type:'line',
     data:{labels:keys.map(monthLabel),datasets:[
-      {label:'Nominal',data:keys.map(k=>byM[k]||0),borderColor:'#00288e',backgroundColor:'rgba(0,40,142,0.06)',fill:true,tension:0.4,pointRadius:3,yAxisID:'y'},
-      {label:'Transaksi',data:keys.map(k=>byMCount[k]||0),borderColor:'#f97316',backgroundColor:'transparent',fill:false,tension:0.4,pointRadius:3,borderDash:[4,2],yAxisID:'y2'},
+      {label:'Nominal',data:keys.map(k=>byM[k]||0),borderColor:'#00288e',backgroundColor:'rgba(0,40,142,0.06)',fill:true,cubicInterpolationMode:'monotone',pointRadius:3,yAxisID:'y'},
+      {label:'Transaksi',data:keys.map(k=>byMCount[k]||0),borderColor:'#f97316',backgroundColor:'transparent',fill:false,cubicInterpolationMode:'monotone',pointRadius:3,borderDash:[4,2],yAxisID:'y2'},
     ]},
-    options:{responsive:true,maintainAspectRatio:false,
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:true,position:'top',labels:{font:{size:9},usePointStyle:true,pointStyle:'circle',
         filter:item=>item.text!==''
-      }}},
+      }},tooltip:{callbacks:{label:c=>c.dataset.yAxisID==='y'?' Nominal: '+fmtRp(c.parsed.y):' Transaksi: '+c.parsed.y}}},
       scales:{
         y:{type:'linear',position:'left',beginAtZero:true,ticks:{callback:v=>fmtRp(v),font:{size:9}}},
         y2:{type:'linear',position:'right',beginAtZero:true,grid:{drawOnChartArea:false},ticks:{stepSize:1,font:{size:9},callback:v=>Number.isInteger(v)?v:''}},
@@ -3550,7 +3573,7 @@ function kRenderTrendChart() {
 }
 
 function kResetTrend() {
-  ['k-trendBulanAwal','k-trendBulanAkhir','k-trendTahunAwal','k-trendTahunAkhir'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['k-trendDari','k-trendSampai'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   kRenderTrendChart();
 }
 
@@ -3665,7 +3688,7 @@ function kRenderTopRoutes() {
   const medals=['🥇','🥈','🥉'];
   el.innerHTML=K_TOP_ROUTES.map((r,i)=>{
     const isOn=KF.rute===r.route;
-    return`<div class="cf rounded-lg p-2 ${isOn?'bg-[#eaedff] outline outline-2 outline-[#00288e]':'hover:bg-gray-50'} transition-all"
+    return`<div class="cf rounded-lg p-2 ${isOn?'ring-2 ring-[#00288e] ring-offset-1':'hover:bg-gray-50'} transition-all"
       onclick="kToggleRute('${r.route.replace(/'/g,"\\'")}')">
       <div class="flex justify-between mb-1">
         <span class="text-xs font-bold">${medals[i]} ${r.route}</span>
@@ -4372,10 +4395,9 @@ function sRenderKabel(filtered) {
     if(kosong && !on) return '<div class="rounded-lg border border-dashed border-gray-200 p-2 text-center opacity-50">'
       +'<p class="text-[8px] font-bold uppercase text-gray-400 mb-0.5">'+b.label+' M</p>'
       +'<p class="text-sm font-black text-gray-300">0</p><p class="text-[9px] text-gray-300">—</p></div>';
-    var redup = sel!=='' && !on;
     return '<div class="cf rounded-lg border p-2 text-center cursor-pointer select-none transition '
-      +(on?'border-[#00288e] on bg-[#eaedff] ring-2 ring-[#00288e]':'border-gray-200 hover:border-[#00288e]')
-      +(redup?' opacity-40':'')+'" onclick="sToggleKabelBand('+i+')" title="'+(on?'Klik lagi untuk batal':'Klik untuk filter semua card')+'">'
+      +(on?'border-gray-200 on ring-2 ring-[#00288e] ring-offset-1':'border-gray-200 hover:border-[#00288e]')
+      +'" onclick="sToggleKabelBand('+i+')" title="'+(on?'Klik lagi untuk batal':'Klik untuk filter semua card')+'">'
       +'<p class="text-[8px] font-bold uppercase '+(on?'text-[#00288e]':'text-gray-400')+' mb-0.5">'+b.label+' M</p>'
       +'<p class="text-sm font-black text-[#131b2e]">'+c.count.toLocaleString('id-ID')+' <span class="text-[9px] font-semibold text-gray-400">baris</span></p>'
       +'<p class="text-[9px] text-gray-500">'+Math.round(c.totalQty).toLocaleString('id-ID')+' M</p>'
@@ -4412,7 +4434,7 @@ function sRenderResume(filtered) {
     {icon:'payments',label:'Total Nilai Stok Material',val:fmtRp(totalVal),caption:'Stok material yang bisa digunakan',cls:'bg-blue-50 border-blue-200 text-blue-800',iconCls:'bg-blue-100 text-blue-600'},
     {icon:'inventory_2',label:'Total Qty Stok',val:Math.round(totalQty).toLocaleString('id-ID'),caption:'Total seluruh satuan'},
     {icon:'category',label:'Total Kode Material',val:totalItem.toLocaleString('id-ID'),caption:'Material yang bisa digunakan'}
-  ].map(c=>kartuResume(Object.assign(c,{onclick:'sResetAllFilters()',aktif:has,title:'Klik untuk menampilkan semua data'}))).join('');
+  ].map(c=>kartuResume(Object.assign(c,{onclick:'sResetAllFilters()',title:'Klik untuk menampilkan semua data'}))).join('');
 }
 
 function sRenderKpiKondisi(filtered) {
@@ -4431,7 +4453,7 @@ function sRenderKpiKondisi(filtered) {
   const sorted=Object.entries(byKp).map(([kp,d])=>({kp,...d})).sort((a,b)=>b.total-a.total).filter(d=>d.total>0);
   document.getElementById('s-kpiKondisi').innerHTML=sorted.map(d=>{
     const isOn=SF.cardKp===d.kp;
-    return`<div class="cf bg-white p-3 rounded-xl border ${isOn?'border-[#00288e] ring-2 ring-[#00288e] ring-offset-1':'border-gray-200'}" onclick="sToggleCardKp('${d.kp.replace(/'/g,"\\'")}')">
+    return`<div class="cf bg-white p-3 rounded-xl border border-gray-200 ${isOn?'ring-2 ring-[#00288e] ring-offset-1':''}" onclick="sToggleCardKp('${d.kp.replace(/'/g,"\\'")}')">
       <p class="text-[10px] font-bold truncate mb-1" title="${d.kp}">${d.kp}</p>
       <p class="text-lg font-black text-[#131b2e] leading-none">${Math.round(d.total).toLocaleString('id-ID')}</p>
       <p class="text-[9px] text-gray-400 mb-1.5">Total seluruh satuan</p>
@@ -4447,8 +4469,8 @@ function sRenderJenisLegend() {
   const el=document.getElementById('s-jenisLegend');if(!el)return;
   const sel=SF.cardJenis||'';
   el.innerHTML=Object.keys(JENIS_GUDANG).map(k=>{
-    const j=JENIS_GUDANG[k],on=sel===k,dim=sel&&!on;
-    return `<button type="button" data-jenis="${k}" onclick="sToggleJenis('${k}')" title="${on?'Klik lagi untuk batal':'Klik untuk filter semua card Stok'}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] ${on?'bg-[#eaedff] border-[#00288e] text-[#00288e] font-bold':'bg-white border-gray-200 text-gray-600 hover:border-[#00288e]'} ${dim?'opacity-50':''}"><span class="w-3 h-2.5 rounded-sm inline-block" style="background:${j.warna}"></span>${j.label}${on?' ✕':''}</button>`;
+    const j=JENIS_GUDANG[k],on=sel===k;
+    return `<button type="button" data-jenis="${k}" onclick="sToggleJenis('${k}')" title="${on?'Klik lagi untuk batal':'Klik untuk filter semua card Stok'}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] bg-white border-gray-200 text-gray-600 ${on?'ring-2 ring-[#00288e] ring-offset-1':'hover:border-[#00288e]'}"><span class="w-3 h-2.5 rounded-sm inline-block" style="background:${j.warna}"></span>${j.label}</button>`;
   }).join('');
 }
 
@@ -5437,7 +5459,7 @@ function pRenderTop5() {
   if(!sorted.length){el.innerHTML='<p class="text-xs text-gray-400">Belum ada data</p>';return;}
   el.innerHTML=sorted.map(([kt,qty],i)=>{
     const isOn=PF.top5KatTeknik===kt;
-    return`<div class="cf rounded-lg p-2.5 ${isOn?'bg-[#eaedff] outline outline-2 outline-[#00288e]':'bg-white hover:bg-gray-50 border border-gray-200'} transition-all shadow-sm"
+    return`<div class="cf rounded-lg p-2.5 bg-white border border-gray-200 ${isOn?'ring-2 ring-[#00288e] ring-offset-1':'hover:bg-gray-50'} transition-all shadow-sm"
       data-kt="${esc(kt)}" onclick="pToggleTop5(this.dataset.kt)" >
       <div class="flex justify-between mb-1">
         <span class="text-xs font-bold">${medals[i]} ${esc(kt)}</span>
@@ -5687,7 +5709,7 @@ function pRenderSto() {
   });
   const hit={}; list.forEach(o=>hit[o.status]=(hit[o.status]||0)+1);
   if(chips)chips.innerHTML=Object.entries(P_STO_STATUS_DEF).filter(([k])=>hit[k]).map(([k,d])=>
-    `<button type="button" onclick="pStoPilih('${k}')" class="px-2 py-0.5 rounded-full text-[9px] font-bold ${d.c} ${P_STO_STATUS===k?'ring-2 ring-[#00288e]':''} ${P_STO_STATUS&&P_STO_STATUS!==k?'opacity-40':''}">${d.t}: ${hit[k].toLocaleString('id-ID')}</button>`).join('');
+    `<button type="button" onclick="pStoPilih('${k}')" class="px-2 py-0.5 rounded-full text-[9px] font-bold ${d.c} ${P_STO_STATUS===k?'ring-2 ring-[#00288e] ring-offset-1':''}">${d.t}: ${hit[k].toLocaleString('id-ID')}</button>`).join('');
   if(note){
     if(!ada101){
       note.innerHTML='<b>Ekstrak MB51 belum memuat movement 101/102</b> (0 baris di seluruh data). Semua STO tampil "Menunggu 101". '
@@ -6100,7 +6122,6 @@ function wigRenderResume(lms){
     return '<div class="rounded-xl border p-3 cursor-pointer hover:shadow-md transition-shadow select-none'+activeCls+' '+c.cls+'" '+onclick+'>'
       +'<div class="flex items-center gap-1.5 mb-2"><span class="material-symbols-outlined text-[16px] p-1 rounded-lg '+c.iconCls+'">'+c.icon+'</span>'
       +'<p class="text-[9px] font-bold uppercase opacity-70">'+c.label+'</p>'
-      +(isActive?'<span class="ml-auto text-[8px] font-bold text-[#00288e] bg-blue-50 px-1 rounded">aktif</span>':'')
       +'</div>'
       +'<p class="text-lg font-black mb-0.5">'+c.val+'</p>'
       +'<p class="text-[9px] opacity-60">'+c.caption+'</p></div>';
@@ -6618,7 +6639,7 @@ function doktekRenderPareto(agg) {
   el.innerHTML = entries.map(function(e){
     var pct = Math.round(e[1]/max*100);
     var isOn = DF.keterangan.includes(e[0]);
-    return '<div class="cf rounded-lg '+(isOn?'bg-[#eaedff] outline outline-2 outline-[#00288e] p-1.5':'')+'" onclick="doktekFilterByKet(\''+e[0].replace(/'/g,"\\'")+'\')">'
+    return '<div class="cf rounded-lg p-1.5 '+(isOn?'ring-2 ring-[#00288e] ring-offset-1':'hover:bg-gray-50')+'" onclick="doktekFilterByKet(\''+e[0].replace(/'/g,"\\'")+'\')">'
       +'<div class="flex justify-between mb-0.5"><span class="text-[10px] font-medium truncate" title="'+e[0]+'">'+e[0]+'</span><span class="text-[10px] font-bold text-[#00288e]">'+e[1]+'</span></div>'
       +'<div class="w-full bg-gray-100 rounded-full h-1.5"><div class="h-1.5 rounded-full bg-[#378ADD]" style="width:'+pct+'%"></div></div></div>';
   }).join('');
@@ -6633,7 +6654,7 @@ function doktekRenderPTL(agg) {
   el.innerHTML = entries.map(function(e){
     var pct = Math.round(e[1]/max*100);
     var isOn = DF.ptl.includes(e[0]);
-    return '<div class="cf rounded-lg '+(isOn?'bg-[#eaedff] outline outline-2 outline-[#00288e] p-1.5':'')+'" onclick="doktekTogglePTL(\''+e[0].replace(/'/g,"\\'")+'\')">'
+    return '<div class="cf rounded-lg p-1.5 '+(isOn?'ring-2 ring-[#00288e] ring-offset-1':'hover:bg-gray-50')+'" onclick="doktekTogglePTL(\''+e[0].replace(/'/g,"\\'")+'\')">'
       +'<div class="flex justify-between mb-0.5"><span class="text-[10px] font-medium truncate" title="'+e[0]+'">'+e[0]+'</span><span class="text-[10px] font-bold text-[#00288e]">'+e[1]+'</span></div>'
       +'<div class="w-full bg-gray-100 rounded-full h-1.5"><div class="h-1.5 rounded-full bg-[#8B5CF6]" style="width:'+pct+'%"></div></div></div>';
   }).join('');
@@ -8209,7 +8230,7 @@ function pmIspRenderKPI() {
     return '<div class="rounded-xl border p-3 cursor-pointer hover:shadow-md transition-shadow select-none'+activeCls+' '+c.cls+'" '+onclick+'>'
       +'<div class="flex items-center gap-1.5 mb-2"><span class="material-symbols-outlined text-[16px] p-1 rounded-lg bg-white/80 '+c.iCls+'">'+c.icon+'</span>'
       +'<p class="text-[9px] font-bold uppercase opacity-70">'+c.label+'</p>'
-      +(isActive?'<span class="ml-auto text-[8px] font-bold text-[#00288e] bg-blue-50 px-1 rounded">aktif</span>':'')+'</div>'
+      +'</div>'
       +'<p class="text-lg font-black mb-0.5 text-[#131b2e]">'+c.val+'</p>'
       +'<p class="text-[9px] opacity-60">'+c.sub+'</p></div>';
   }).join('');
@@ -8646,7 +8667,7 @@ function pmOspRenderKPI() {
     return '<div class="rounded-xl border p-3 cursor-pointer hover:shadow-md transition-shadow select-none'+activeCls+' '+c.cls+'" '+onclick+'>'
       +'<div class="flex items-center gap-1.5 mb-2"><span class="material-symbols-outlined text-[16px] p-1 rounded-lg bg-white/80 '+c.iCls+'">'+c.icon+'</span>'
       +'<p class="text-[9px] font-bold uppercase opacity-70">'+c.label+'</p>'
-      +(isActive?'<span class="ml-auto text-[8px] font-bold text-[#00288e] bg-blue-50 px-1 rounded">aktif</span>':'')+'</div>'
+      +'</div>'
       +'<p class="text-lg font-black mb-0.5 text-[#131b2e]">'+c.val+'</p>'
       +'<p class="text-[9px] opacity-60">'+c.sub+'</p></div>';
   }).join('');
@@ -9075,7 +9096,7 @@ function harRenderPengingat(tab,rows){
   chipsEl.innerHTML=kodes.length?kodes.map(function(k){
     var d=HAR_PENGINGAT[k]||{label:k,cls:'bg-gray-100 text-gray-600'};
     var on=F.pengingat===k;
-    return '<button onclick="harPengingatClick(\''+tab+'\',\''+k+'\')" class="px-2 py-1 rounded-lg text-[10px] font-bold '+d.cls+(on?' ring-2 ring-[#00288e]':' hover:opacity-80')+'">'+d.label+' <span class="ml-0.5 px-1 rounded bg-white/70">'+cnt[k]+'</span></button>';
+    return '<button onclick="harPengingatClick(\''+tab+'\',\''+k+'\')" class="px-2 py-1 rounded-lg text-[10px] font-bold '+d.cls+(on?' ring-2 ring-[#00288e] ring-offset-1':' hover:opacity-80')+'">'+d.label+' <span class="ml-0.5 px-1 rounded bg-white/70">'+cnt[k]+'</span></button>';
   }).join('')+(F.pengingat?'<button onclick="harPengingatClick(\''+tab+'\',\''+F.pengingat+'\')" class="px-2 py-1 rounded-lg text-[10px] font-bold text-[#00288e] underline">Tampilkan semua</button>':'')
   :'<span class="text-[10px] text-green-600 font-semibold">Tidak ada pengingat untuk data yang ditampilkan.</span>';
 
@@ -9294,7 +9315,6 @@ function harSprRenderExec(agg){
     return '<div class="rounded-xl border p-3 cursor-pointer hover:shadow-md transition-shadow select-none'+activeCls+' '+c.cls+'" '+onclick+'>'
       +'<div class="flex items-center gap-1.5 mb-2"><span class="material-symbols-outlined text-[16px] p-1 rounded-lg '+c.iconCls+'">'+c.icon+'</span>'
       +'<p class="text-[9px] font-bold uppercase opacity-70">'+c.label+(c.sub?' <span class="opacity-60">'+c.sub+'</span>':'')+'</p>'
-      +(isActive?'<span class="ml-auto text-[8px] font-bold text-[#00288e] bg-blue-50 px-1 rounded">aktif</span>':'')
       +'</div>'
       +'<p class="text-lg font-black mb-0.5">'+c.val+'</p>'
       +'<p class="text-[9px] opacity-60">'+c.caption+'</p></div>';
@@ -9660,7 +9680,6 @@ function harSppRenderExec(agg){
     return '<div class="rounded-xl border p-3 cursor-pointer hover:shadow-md transition-shadow select-none'+activeCls+' '+c.cls+'" '+onclick+'>'
       +'<div class="flex items-center gap-1.5 mb-2"><span class="material-symbols-outlined text-[16px] p-1 rounded-lg '+c.iconCls+'">'+c.icon+'</span>'
       +'<p class="text-[9px] font-bold uppercase opacity-70">'+c.label+'</p>'
-      +(isActive?'<span class="ml-auto text-[8px] font-bold text-[#00288e] bg-blue-50 px-1 rounded">aktif</span>':'')
       +'</div>'
       +'<p class="text-lg font-black mb-0.5">'+c.val+'</p>'
       +'<p class="text-[9px] opacity-60">'+c.caption+'</p></div>';
